@@ -1,3 +1,11 @@
+#    zh.py
+#        Chinese translation mapping
+#
+#   - License : MIT - See LICENSE file
+#   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-main)
+#
+#    Copyright (c) 2026 Scrutiny Debugger
+
 """Translation mapping for zh"""
 
 MAPPING = {

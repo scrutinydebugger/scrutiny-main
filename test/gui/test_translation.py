@@ -1,3 +1,10 @@
+#    test_translation.py
+#        A test suite for the translation mechanism
+#
+#   - License : MIT - See LICENSE file
+#   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-main)
+#
+#    Copyright (c) 2026 Scrutiny Debugger
 
 from test.gui.base_gui_test import ScrutinyBaseGuiTest
 from scrutiny.gui.lang.translator import tr, set_lang, Translator

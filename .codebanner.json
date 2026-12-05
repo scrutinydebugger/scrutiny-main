@@ -1229,6 +1229,33 @@
         },
         "scrutiny/core/bintools/elf_dwarf_var_extractor/definitions.py": {
             "docstring": "DWARF constants and enums used by the DWARF variable extractor"
+        },
+        "test/gui/test_translation.py": {
+            "docstring": "A test suite for the translation mechanism"
+        },
+        "scrutiny/gui/lang/translator.py": {
+            "docstring": "The translation engine. Loads language mappings and provides the tr() function used across the GUI"
+        },
+        "scrutiny/gui/lang/lang_code.py": {
+            "docstring": "Enum of supported language codes"
+        },
+        "scrutiny/gui/lang/mappings/fr.py": {
+            "docstring": "French translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/zh.py": {
+            "docstring": "Chinese translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/es.py": {
+            "docstring": "Spanish translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/de.py": {
+            "docstring": "German translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/hi.py": {
+            "docstring": "Hindi translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/en.py": {
+            "docstring": "English translation mapping"
         }
     },
     "authors": {}

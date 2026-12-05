@@ -1,3 +1,11 @@
+#    en.py
+#        English translation mapping
+#
+#   - License : MIT - See LICENSE file
+#   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-main)
+#
+#    Copyright (c) 2026 Scrutiny Debugger
+
 from scrutiny.tools.typing import *
 
 MAPPING: Dict[str, str] = {
