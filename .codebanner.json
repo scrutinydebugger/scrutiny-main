@@ -1242,8 +1242,8 @@
         "scrutiny/gui/lang/mappings/fr.py": {
             "docstring": "French translation mapping"
         },
-        "scrutiny/gui/lang/mappings/zh.py": {
-            "docstring": "Chinese translation mapping"
+        "scrutiny/gui/lang/mappings/zh_CN.py": {
+            "docstring": "Chinese (Simplified) translation mapping"
         },
         "scrutiny/gui/lang/mappings/es.py": {
             "docstring": "Spanish translation mapping"
@@ -1256,6 +1256,21 @@
         },
         "scrutiny/gui/lang/mappings/en.py": {
             "docstring": "English translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/ja.py": {
+            "docstring": "Japanese translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/ko.py": {
+            "docstring": "Korean translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/pt_BR.py": {
+            "docstring": "Brazilian Portuguese translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/ru.py": {
+            "docstring": "Russian translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/it.py": {
+            "docstring": "Italian translation mapping"
         }
     },
     "authors": {}

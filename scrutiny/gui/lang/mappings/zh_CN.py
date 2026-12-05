@@ -1,12 +1,12 @@
-#    zh.py
-#        Chinese translation mapping
+#    zh_CN.py
+#        Chinese (Simplified) translation mapping
 #
 #   - License : MIT - See LICENSE file
 #   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-main)
 #
 #    Copyright (c) 2026 Scrutiny Debugger
 
-"""Translation mapping for zh"""
+"""Translation mapping for zh_CN"""
 
 MAPPING = {
     '  - And {count} others': '  - 以及其他 {count} 项',

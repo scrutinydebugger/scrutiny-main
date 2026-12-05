@@ -12,7 +12,12 @@ from enum import Enum
 class LangCode(Enum):
     English = 'en'
     French = 'fr'
-    Chinese = 'zh'
+    Chinese = 'zh_CN'
     Hindi = 'hi'
     German = 'de'
     Spanish = 'es'
+    Japanese = 'ja'
+    Korean = 'ko'
+    Portuguese = 'pt_BR'
+    Russian = 'ru'
+    Italian = 'it'

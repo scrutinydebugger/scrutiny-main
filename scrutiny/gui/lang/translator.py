@@ -37,6 +37,11 @@ class Translator:
         LangCode.Hindi: Language(LangCode.Hindi, "\u0939\u093f\u0928\u094d\u0926\u0940"),
         LangCode.German: Language(LangCode.German, "Deutsch"),
         LangCode.Spanish: Language(LangCode.Spanish, "Espa\u00f1ol"),
+        LangCode.Japanese: Language(LangCode.Japanese, "\u65e5\u672c\u8a9e"),
+        LangCode.Korean: Language(LangCode.Korean, "\ud55c\uad6d\uc5b4"),
+        LangCode.Portuguese: Language(LangCode.Portuguese, "Portugu\u00eas (Brasil)"),
+        LangCode.Russian: Language(LangCode.Russian, "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
+        LangCode.Italian: Language(LangCode.Italian, "Italiano"),
     }
 
     _logger: logging.Logger

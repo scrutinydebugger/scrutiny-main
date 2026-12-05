@@ -34,7 +34,7 @@ class GUI(BaseCommand):
         self.parser.add_argument("--local-server-port", default=DEFAULT_SERVER_PORT, type=int, help="Set the listening port for the local server")
         self.parser.add_argument("--start-local-server", default=False, action='store_true', help="Starts a local server")
         self.parser.add_argument("--theme", default=None, choices=['default', 'fusion'], help="The GUI theme to use")
-        self.parser.add_argument("--lang", default='en', help="The GUI language")
+        self.parser.add_argument("--lang", default='en', choices=[code.value for code in LangCode], help="The GUI language")
 
     def run(self) -> Optional[int]:
         from scrutiny.gui.gui import ScrutinyQtGUI, SupportedTheme
