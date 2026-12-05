@@ -250,7 +250,7 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
                 prompt.success_msgbox(tr("Success"), tr("Successfully loaded {total} math expressions").format(total=stats.total))
             else:
                 prompt.success_msgbox(
-                    tr("Problem"), tr("Reloaded {loaded} / {total} math expressions. Some error were encountered while parsing the file.").format(loaded=stats.total - stats.fail_count, total=stats.total))
+                    tr("Problem"), tr("Reloaded {loaded} / {total} math expressions. Some errors were encountered while parsing the file.").format(loaded=stats.total - stats.fail_count, total=stats.total))
 
         except Exception as e:
             prompt.exception_msgbox(e, tr("Failed"), tr("Failed to import the math expressions"))

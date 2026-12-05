@@ -382,11 +382,11 @@ class CanBusConfigPane(BaseConfigPane):
         self._cmb_can_interface = QComboBox()
 
         self._cmb_can_interface.setCurrentIndex(0)
-        self._cmb_can_interface.addItem(tr("SocketCAN"), sdk.CANLinkConfig.CANInterface.SocketCAN)
-        self._cmb_can_interface.addItem(tr("Vector"), sdk.CANLinkConfig.CANInterface.Vector)
-        self._cmb_can_interface.addItem(tr("KVaser"), sdk.CANLinkConfig.CANInterface.KVaser)
-        self._cmb_can_interface.addItem(tr("PCAN"), sdk.CANLinkConfig.CANInterface.PCAN)
-        self._cmb_can_interface.addItem(tr("ETAS"), sdk.CANLinkConfig.CANInterface.ETAS)
+        self._cmb_can_interface.addItem("SocketCAN", sdk.CANLinkConfig.CANInterface.SocketCAN)
+        self._cmb_can_interface.addItem("Vector", sdk.CANLinkConfig.CANInterface.Vector)
+        self._cmb_can_interface.addItem("KVaser", sdk.CANLinkConfig.CANInterface.KVaser)
+        self._cmb_can_interface.addItem("PCAN", sdk.CANLinkConfig.CANInterface.PCAN)
+        self._cmb_can_interface.addItem("ETAS", sdk.CANLinkConfig.CANInterface.ETAS)
 
         self._spin_txid = QSpinBox(prefix="0x", minimum=0, displayIntegerBase=16, maximum=0x7FF)
         self._spin_rxid = QSpinBox(prefix="0x", minimum=0, displayIntegerBase=16, maximum=0x7FF)

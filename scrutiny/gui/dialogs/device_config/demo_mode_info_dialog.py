@@ -15,8 +15,6 @@ from scrutiny.tools.typing import *
 from scrutiny import tools
 from scrutiny.gui.lang.translator import tr
 
-_TEXT = tr("_DEMO_DEVICE_INSTRUCTIONS")
-
 
 class DemoModeInfoDialog(QDialog):
 
@@ -30,7 +28,7 @@ class DemoModeInfoDialog(QDialog):
         self.content_label = QLabel()
         self.content_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByKeyboard | Qt.TextInteractionFlag.TextSelectableByMouse)
         self.content_label.setTextFormat(Qt.TextFormat.MarkdownText)
-        self.content_label.setText(_TEXT)
+        self.content_label.setText(tr("_DEMO_DEVICE_INSTRUCTIONS"))
         self.content_label.setWordWrap(True)
 
         self.setMinimumSize(800, 600)

@@ -533,7 +533,7 @@ class Dashboard(QWidget):
         if self._active_file is not None:
             if os.path.isfile(self._active_file):
                 overwrite = prompt.warning_yes_no_question(
-                    title=tr("File already exist"),
+                    title=tr("File already exists"),
                     msg=tr("File {name} already exist. Overwrite?").format(name=self._active_file.name)
                 )
 

@@ -333,7 +333,7 @@ class RemoteServerConfigurator(QWidget):
         hlayout = QFormLayout(self)
         hlayout.setAlignment(Qt.AlignmentFlag.AlignRight)
         hlayout.addRow(tr("Hostname: "), self._hostname_textbox)
-        hlayout.addRow(tr("Port:  "), self._port_textbox)
+        hlayout.addRow(tr("Port: "), self._port_textbox)
         self.set_hostname(self._persistent_data.get_str(self.PersistentDataKeys.HOSTNAME, 'localhost'))
         self.set_port(self._persistent_data.get_int(self.PersistentDataKeys.PORT, DEFAULT_SERVER_PORT))
 

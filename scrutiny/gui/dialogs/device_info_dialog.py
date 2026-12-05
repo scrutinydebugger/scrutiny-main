@@ -40,7 +40,7 @@ class SupportedFeatureList(QWidget):
         feature_list = [
             (tr("Memory write"), features.memory_write, tr("Allow writing memory")),
             (tr("Datalogging"), features.datalogging, tr("The device is able make data acquisitions for embedded graphs")),
-            (tr("64 bits"), features.sixtyfour_bits, tr("The device is able use 64bits value as RPVs and datalogger operands.")),
+            (tr("64 bits"), features.sixtyfour_bits, tr("The device is able to use 64-bit values as RPVs and datalogger operands.")),
             (tr("User command"), features.user_command, tr("The device has a callback registered for the UserCommand request. (Custom extension of the protocol)"))
         ]
         for feature in feature_list:

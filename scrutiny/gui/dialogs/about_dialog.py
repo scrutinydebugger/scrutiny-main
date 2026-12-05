@@ -40,7 +40,7 @@ class AboutDialog(QDialog):
             tr("Copyright (c) 2021 - Scrutiny Debugger"),
             tr("Developed under MIT license"),
             "",
-            tr("More info at :"),
+            tr("More info at:"),
             "scrutinydebugger.com",
             "github.com/scrutinydebugger"
         ]
