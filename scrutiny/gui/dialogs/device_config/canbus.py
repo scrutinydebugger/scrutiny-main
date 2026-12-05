@@ -19,6 +19,7 @@ from scrutiny.gui.tools.validators import NotEmptyValidator
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.tools.typing import *
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 
 ANY_CAN_SUBCONFIG: TypeAlias = Union[
@@ -39,7 +40,7 @@ class SocketCanSubconfigPane(QWidget):
         self._txt_channel = ValidableLineEdit(soft_validator=NotEmptyValidator())
         self._txt_channel.setText('can0')
         layout = QFormLayout(self)
-        layout.addRow("Channel", self._txt_channel)
+        layout.addRow(tr("Channel"), self._txt_channel)
 
     def load_config(self, config: sdk.CANLinkConfig) -> None:
         assert isinstance(config, sdk.CANLinkConfig)
@@ -86,9 +87,9 @@ class VectorSubconfigPane(QWidget):
         self._txt_bitrate.set_int_value(500000)
         self._txt_data_bitrate.set_int_value(500000)
 
-        layout.addRow("Channel", self._txt_channel)
-        layout.addRow("Bitrate (bps)", self._txt_bitrate)
-        layout.addRow("Data Bitrate (bps)", self._txt_data_bitrate)
+        layout.addRow(tr("Channel"), self._txt_channel)
+        layout.addRow(tr("Bitrate (bps)"), self._txt_bitrate)
+        layout.addRow(tr("Data Bitrate (bps)"), self._txt_data_bitrate)
 
     def load_config(self, config: sdk.CANLinkConfig) -> None:
         assert isinstance(config, sdk.CANLinkConfig)
@@ -148,10 +149,10 @@ class KVaserSubconfigPane(QWidget):
         self._txt_bitrate.set_int_value(500000)
         self._txt_data_bitrate.set_int_value(500000)
 
-        layout.addRow("Channel", self._txt_channel)
-        layout.addRow("Bitrate (bps)", self._txt_bitrate)
-        layout.addRow("Data Bitrate (bps)", self._txt_data_bitrate)
-        layout.addRow("Non ISO FD (Bosch)", self._chk_fd_non_iso)
+        layout.addRow(tr("Channel"), self._txt_channel)
+        layout.addRow(tr("Bitrate (bps)"), self._txt_bitrate)
+        layout.addRow(tr("Data Bitrate (bps)"), self._txt_data_bitrate)
+        layout.addRow(tr("Non ISO FD (Bosch)"), self._chk_fd_non_iso)
 
     def load_config(self, config: sdk.CANLinkConfig) -> None:
         assert isinstance(config, sdk.CANLinkConfig)
@@ -212,8 +213,8 @@ class PCANSubconfigPane(QWidget):
         self._txt_channel.setText('0')
         self._txt_bitrate.set_int_value(500000)
 
-        layout.addRow("Channel", self._txt_channel)
-        layout.addRow("Bitrate (bps)", self._txt_bitrate)
+        layout.addRow(tr("Channel"), self._txt_channel)
+        layout.addRow(tr("Bitrate (bps)"), self._txt_bitrate)
 
     def load_config(self, config: sdk.CANLinkConfig) -> None:
         assert isinstance(config, sdk.CANLinkConfig)
@@ -266,9 +267,9 @@ class ETASSubconfigPane(QWidget):
         self._txt_bitrate.set_int_value(500000)
         self._txt_data_bitrate.set_int_value(500000)
 
-        layout.addRow("Channel", self._txt_channel)
-        layout.addRow("Bitrate (bps)", self._txt_bitrate)
-        layout.addRow("Data Bitrate (bps)", self._txt_data_bitrate)
+        layout.addRow(tr("Channel"), self._txt_channel)
+        layout.addRow(tr("Bitrate (bps)"), self._txt_bitrate)
+        layout.addRow(tr("Data Bitrate (bps)"), self._txt_data_bitrate)
 
     def load_config(self, config: sdk.CANLinkConfig) -> None:
         assert isinstance(config, sdk.CANLinkConfig)
@@ -381,18 +382,18 @@ class CanBusConfigPane(BaseConfigPane):
         self._cmb_can_interface = QComboBox()
 
         self._cmb_can_interface.setCurrentIndex(0)
-        self._cmb_can_interface.addItem("SocketCAN", sdk.CANLinkConfig.CANInterface.SocketCAN)
-        self._cmb_can_interface.addItem("Vector", sdk.CANLinkConfig.CANInterface.Vector)
-        self._cmb_can_interface.addItem("KVaser", sdk.CANLinkConfig.CANInterface.KVaser)
-        self._cmb_can_interface.addItem("PCAN", sdk.CANLinkConfig.CANInterface.PCAN)
-        self._cmb_can_interface.addItem("ETAS", sdk.CANLinkConfig.CANInterface.ETAS)
+        self._cmb_can_interface.addItem(tr("SocketCAN"), sdk.CANLinkConfig.CANInterface.SocketCAN)
+        self._cmb_can_interface.addItem(tr("Vector"), sdk.CANLinkConfig.CANInterface.Vector)
+        self._cmb_can_interface.addItem(tr("KVaser"), sdk.CANLinkConfig.CANInterface.KVaser)
+        self._cmb_can_interface.addItem(tr("PCAN"), sdk.CANLinkConfig.CANInterface.PCAN)
+        self._cmb_can_interface.addItem(tr("ETAS"), sdk.CANLinkConfig.CANInterface.ETAS)
 
         self._spin_txid = QSpinBox(prefix="0x", minimum=0, displayIntegerBase=16, maximum=0x7FF)
         self._spin_rxid = QSpinBox(prefix="0x", minimum=0, displayIntegerBase=16, maximum=0x7FF)
 
-        self._chk_extended_id = QCheckBox("Extended ID (29bits)")
-        self._chk_fd = QCheckBox("CAN FD")
-        self._chk_bitrate_switch = QCheckBox("Bitrate switch")
+        self._chk_extended_id = QCheckBox(tr("Extended ID (29bits)"))
+        self._chk_fd = QCheckBox(tr("CAN FD"))
+        self._chk_bitrate_switch = QCheckBox(tr("Bitrate switch"))
 
         subconfig_container = QWidget()
         self._subconfig_layout = QStackedLayout(subconfig_container)
@@ -408,9 +409,9 @@ class CanBusConfigPane(BaseConfigPane):
         self._subconfig_layout.addWidget(self._subconfig_pcan_pane)
         self._subconfig_layout.addWidget(self._subconfig_etas_pane)
 
-        layout.addRow(QLabel("Interface: "), self._cmb_can_interface)
-        layout.addRow(QLabel("Tx ID: "), self._spin_txid)
-        layout.addRow(QLabel("Rx ID: "), self._spin_rxid)
+        layout.addRow(QLabel(tr("Interface: ")), self._cmb_can_interface)
+        layout.addRow(QLabel(tr("Tx ID: ")), self._spin_txid)
+        layout.addRow(QLabel(tr("Rx ID: ")), self._spin_rxid)
         layout.addRow(self._chk_extended_id)
         layout.addRow(self._chk_fd)
         layout.addRow(self._chk_bitrate_switch)

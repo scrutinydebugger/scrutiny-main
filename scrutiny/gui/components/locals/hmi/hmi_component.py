@@ -34,6 +34,7 @@ from scrutiny.gui.components.locals.hmi.hmi_status_bar import HMIStatusBar
 from scrutiny.gui.components.locals.hmi.hmi_workzone import HMIWorkZone
 
 from scrutiny.gui.tools.invoker import invoke_later
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools import validation
 from scrutiny import tools
@@ -239,8 +240,8 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self._config_widget_container_layout.addWidget(QWidget())   # Empty widget at index 0
 
         self._edit_tab_widget = QTabWidget()
-        self._library_tab_index = self._edit_tab_widget.addTab(library_scroll, "Library")
-        self._configure_tab_index = self._edit_tab_widget.addTab(config_scroll, "Configure")
+        self._library_tab_index = self._edit_tab_widget.addTab(library_scroll, tr("Library"))
+        self._configure_tab_index = self._edit_tab_widget.addTab(config_scroll, tr("Configure"))
 
         self._edit_tab_widget.setMinimumWidth(192)
 
@@ -511,7 +512,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
 
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            cmd = SnapshotHMICommand(self, old_snapshot, new_snapshot, "Delete Widgets" if len(widgets) > 1 else "Delete Widget")
+            cmd = SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Delete Widgets") if len(widgets) > 1 else tr("Delete Widget"))
             self._undo_stack.push(cmd)
             self._last_snapshot = new_snapshot
 
@@ -580,7 +581,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self._reassign_packed_zvalues()
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Move to Back"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Move to Back")))
             self._last_snapshot = new_snapshot
 
     def move_to_front(self, widget: BaseHMIWidget) -> None:
@@ -591,7 +592,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self._reassign_packed_zvalues()
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Move to Front"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Move to Front")))
             self._last_snapshot = new_snapshot
 
     def move_backward(self, widget: BaseHMIWidget) -> None:
@@ -604,7 +605,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self._reassign_packed_zvalues()
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Move Backward"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Move Backward")))
             self._last_snapshot = new_snapshot
 
     def move_forward(self, widget: BaseHMIWidget) -> None:
@@ -617,7 +618,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self._reassign_packed_zvalues()
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Move Forward"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Move Forward")))
             self._last_snapshot = new_snapshot
 
     def is_edit_mode(self) -> bool:
@@ -694,7 +695,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
 
         old_snapshot = self._last_snapshot
         self._last_snapshot = new_snapshot
-        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Edit Property", cmd_id=SnapshotHMICommand.ID_EDIT_PROPERTY))
+        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Edit Property"), cmd_id=SnapshotHMICommand.ID_EDIT_PROPERTY))
 
     def _make_hmi_widget_state(self, hmiwidget: BaseHMIWidget) -> HMIWidgetStateDict:
         pos = hmiwidget.pos().toPoint()
@@ -748,7 +749,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
 
         vslot_config = widget.get_slot_config_widget()
         if vslot_config is not None:
-            vslot_gb = QGroupBox("Input values")
+            vslot_gb = QGroupBox(tr("Input values"))
             vslot_gb_layout = QVBoxLayout(vslot_gb)
             vslot_gb_layout.setContentsMargins(0, 0, 0, 0)
             vslot_gb_layout.addWidget(vslot_config)
@@ -768,7 +769,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
         self.add_hmi_widget(instance, scene_pos)
         if self.is_edit_mode():
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Add Widget"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Add Widget")))
             self._last_snapshot = new_snapshot
 
     def _workzone_selection_changed_slot(self, widgets: List[BaseHMIWidget]) -> None:
@@ -788,7 +789,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
             if widget in widgets:
                 idx = widgets.index(widget)
                 old_snapshot.state['hmi_widgets'][idx]['pos'] = (old_pos.x(), old_pos.y())
-        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Move Widgets"))
+        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Move Widgets")))
         self._last_snapshot = new_snapshot
 
     def _widget_resized_slot(self, widget: BaseHMIWidget, old_pos: QPoint, old_size: QSize, new_pos: QPoint, new_size: QSize) -> None:
@@ -801,7 +802,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
             idx = widgets.index(widget)
             old_snapshot.state['hmi_widgets'][idx]['pos'] = (old_pos.x(), old_pos.y())
             old_snapshot.state['hmi_widgets'][idx]['size'] = (old_size.width(), old_size.height())
-        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Resize Widget"))
+        self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Resize Widget")))
         self._last_snapshot = new_snapshot
 
     def _undo_slot(self) -> None:
@@ -818,16 +819,16 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
 
         if self._mode == HMIInteractionMode.Display:
             menu = ScrutinyQMenu()
-            edit_mode_action = menu.addAction("Edit HMI dashboard")
+            edit_mode_action = menu.addAction(tr("Edit HMI dashboard"))
             edit_mode_action.triggered.connect(lambda: self.set_mode(HMIInteractionMode.Edit))
 
         elif self._mode == HMIInteractionMode.Edit:
             if len(widgets) == 0:
                 menu = ScrutinyQMenu()
-                display_mode_action = menu.addAction("Display mode")
+                display_mode_action = menu.addAction(tr("Display mode"))
                 display_mode_action.triggered.connect(lambda: self.set_mode(HMIInteractionMode.Display))
 
-                paste_action = menu.addAction("Paste")
+                paste_action = menu.addAction(tr("Paste"))
                 data_to_paste = self._read_clipboard_selection()
                 paste_action.setEnabled(data_to_paste is not None)
                 if data_to_paste is not None:
@@ -837,16 +838,16 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
             else:
                 self._workzone.select_widgets(widgets)
                 menu = ScrutinyQMenu()
-                remove_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), "Remove")
-                edit_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.TextEdit), "Edit")
-                copy_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Copy), "Copy")
-                move_to_action = menu.addAction("Move")
+                remove_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), tr("Remove"))
+                edit_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.TextEdit), tr("Edit"))
+                copy_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Copy), tr("Copy"))
+                move_to_action = menu.addAction(tr("Move"))
 
                 move_to_menu = ScrutinyQMenu()
-                move_to_back_action = move_to_menu.addAction("To Back")
-                move_backward_action = move_to_menu.addAction("Backward")
-                move_forward_action = move_to_menu.addAction("Forward")
-                move_to_front_action = move_to_menu.addAction("To Front")
+                move_to_back_action = move_to_menu.addAction(tr("To Back"))
+                move_backward_action = move_to_menu.addAction(tr("Backward"))
+                move_forward_action = move_to_menu.addAction(tr("Forward"))
+                move_to_front_action = move_to_menu.addAction(tr("To Front"))
                 move_to_action.setMenu(move_to_menu)
 
                 if len(widgets) == 1:
@@ -957,7 +958,7 @@ class HMIComponent(ScrutinyGUIBaseLocalComponent):
 
         if old_snapshot is not None:
             new_snapshot = self.make_snapshot()
-            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, "Paste"))
+            self._undo_stack.push(SnapshotHMICommand(self, old_snapshot, new_snapshot, tr("Paste")))
             self._last_snapshot = new_snapshot
 
     def _show_config_of(self, widget: Optional[BaseHMIWidget]) -> None:

@@ -26,6 +26,7 @@ from scrutiny.gui.widgets.scrutiny_qmenu import ScrutinyQMenu
 from scrutiny.gui.dialogs.sfd_content_dialog import SFDContentDialog
 from scrutiny.gui.tools import prompt
 from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 from scrutiny import tools
@@ -57,20 +58,20 @@ class SFDTableModel(QStandardItemModel):
         self.setColumnCount(self.NB_COLS)
 
         headers: List[str] = ["" for i in range(self.NB_COLS)]
-        headers[self.Cols.PROJECT_NAME] = "Project"
-        headers[self.Cols.FIRMWARE_ID] = "Firmware ID"
-        headers[self.Cols.SCRUTINY_VERSION] = "Scrutiny Version"
-        headers[self.Cols.CREATION_DATE] = "Created On"
-        headers[self.Cols.FILESIZE] = "File Size"
+        headers[self.Cols.PROJECT_NAME] = tr("Project")
+        headers[self.Cols.FIRMWARE_ID] = tr("Firmware ID")
+        headers[self.Cols.SCRUTINY_VERSION] = tr("Scrutiny Version")
+        headers[self.Cols.CREATION_DATE] = tr("Created On")
+        headers[self.Cols.FILESIZE] = tr("File Size")
         self.setHorizontalHeaderLabels(headers)
 
     def add_row(self, sfd_info: sdk.SFDInfo) -> int:
         """Add a single row to the QTableView"""
-        row = [ReadOnlyStandardItem("N/A") for i in range(self.NB_COLS)]
+        row = [ReadOnlyStandardItem(tr("N/A")) for i in range(self.NB_COLS)]
         row[self.Cols.FIRMWARE_ID].setText(sfd_info.firmware_id)
         row[self.Cols.FIRMWARE_ID].setData(sfd_info, self.SFD_INFO_ROLE)    # Store the SFD info
 
-        filesize_txt = "N/A"
+        filesize_txt = tr("N/A")
         if sfd_info.filesize is not None:
             filesize_txt = tools.format_eng_unit(sfd_info.filesize, decimal=1, unit="B", binary=True)
         row[self.Cols.FILESIZE].setText(filesize_txt)
@@ -85,7 +86,7 @@ class SFDTableModel(QStandardItemModel):
 
             if sfd_info.metadata.generation_info is not None:
                 if sfd_info.metadata.generation_info.scrutiny_version is not None:
-                    row[self.Cols.SCRUTINY_VERSION].setText(f"Scrutiny {sfd_info.metadata.generation_info.scrutiny_version}")
+                    row[self.Cols.SCRUTINY_VERSION].setText(tr("Scrutiny {version}").format(version=sfd_info.metadata.generation_info.scrutiny_version))
 
                 if sfd_info.metadata.generation_info.timestamp is not None:
                     format_str = gui_persistent_data.global_namespace().long_datetime_format()  # Take format from preferences
@@ -145,9 +146,9 @@ class SFDTableView(QTableView):
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
 
         menu = ScrutinyQMenu()
-        uninstall_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), "Uninstall")
-        save_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Download), "Save")
-        details_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Info), "Details")
+        uninstall_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), tr("Uninstall"))
+        save_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Download), tr("Save"))
+        details_action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Info), tr("Details"))
 
         firmware_id_indexes = [index for index in self.selectedIndexes() if index.isValid() and index.column() == SFDTableModel.Cols.FIRMWARE_ID]
         firmware_ids = [self.model().itemFromIndex(index).text() for index in firmware_id_indexes]
@@ -222,7 +223,7 @@ class ProgressWidget(QWidget):
 
         self._signals = self._Signals()
         self.progress_bar = QProgressBar(self, minimum=0, maximum=100, orientation=Qt.Orientation.Horizontal)
-        self.btn_cancel = QPushButton("Cancel")
+        self.btn_cancel = QPushButton(tr("Cancel"))
         self._update_timer = QTimer()
         self._update_timer.setInterval(200)
         self._read_progress_callback = read_progress_callback
@@ -282,7 +283,7 @@ class ServerSFDManagerDialog(QDialog):
 
     def __init__(self, server_manager: ServerManager, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Server SFDs")
+        self.setWindowTitle(tr("Server SFDs"))
         self.setMinimumSize(600, 400)
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
 
@@ -294,7 +295,7 @@ class ServerSFDManagerDialog(QDialog):
                 return 0
             return self._active_transfer_req.get_progress()
         self._progress_widget = ProgressWidget(self, read_progress)
-        self._btn_install = QPushButton("Install")
+        self._btn_install = QPushButton(tr("Install"))
 
         def cancel_progress_slot() -> None:
             if self._active_transfer_req is not None:
@@ -351,7 +352,7 @@ class ServerSFDManagerDialog(QDialog):
         if self._server_manager.get_server_state() != sdk.ServerState.Connected:
             return
 
-        result = prompt.warning_yes_no_question(f"Are you sure you want to uninstall {len(firmware_ids)} SFD from the server?", "Are you sure?")
+        result = prompt.warning_yes_no_question(tr("Are you sure you want to uninstall {count} SFD from the server?").format(count=len(firmware_ids)), tr("Are you sure?"))
         if not result:
             return
 
@@ -370,7 +371,7 @@ class ServerSFDManagerDialog(QDialog):
             self._feedback_label.clear()
             self._sfd_table.model().remove_sfd_rows(firmware_ids)
             nb_sfd = len(firmware_ids)
-            self._feedback_label.set_success(f"Uninstalled {nb_sfd} Scrutiny Firmware Description (SFD) files.")
+            self._feedback_label.set_success(tr("Uninstalled {nb_sfd} Scrutiny Firmware Description (SFD) files.").format(nb_sfd=nb_sfd))
 
         self._server_manager.schedule_client_request(
             user_func=threded_func_request_uninstall,
@@ -402,14 +403,14 @@ class ServerSFDManagerDialog(QDialog):
 
             assert data is not None
             default_name = self._make_sfd_default_name(sfd_info)
-            save_path = prompt.get_save_filepath_from_last_save_dir(".sfd", "Save SFD", default_name=default_name)
+            save_path = prompt.get_save_filepath_from_last_save_dir(".sfd", tr("Save SFD"), default_name=default_name)
             if save_path is not None:
                 try:
                     with open(save_path, 'wb') as f:
                         f.write(data)
-                    self._feedback_label.set_success(f"SFD saved to {save_path}")
+                    self._feedback_label.set_success(tr("SFD saved to {save_path}").format(save_path=save_path))
                 except Exception as e:
-                    self._feedback_label.set_error(f"Failed to save. {e}")
+                    self._feedback_label.set_error(tr("Failed to save. {error}").format(error=e))
                     tools.log_exception(self._logger, e, f"Failed to save SFD to {save_path}")
 
         self._server_manager.schedule_client_request(
@@ -446,7 +447,7 @@ class ServerSFDManagerDialog(QDialog):
         if self.is_transfer_active():
             return
 
-        filepath = prompt.get_open_filepath_from_last_save_dir(".sfd", "Scrutiny Firmware Description")
+        filepath = prompt.get_open_filepath_from_last_save_dir(".sfd", tr("Scrutiny Firmware Description"))
         if filepath is None:
             return
 
@@ -464,8 +465,8 @@ class ServerSFDManagerDialog(QDialog):
             proceed = True
             if req.will_overwrite:
                 proceed = prompt.warning_yes_no_question(
-                    msg="Installing this file will overwrite an existing SFD on the server that shares the same firmware ID. Proceed?",
-                    title="Proceed?"
+                    msg=tr("Installing this file will overwrite an existing SFD on the server that shares the same firmware ID. Proceed?"),
+                    title=tr("Proceed?")
                 )
 
             if not proceed:
@@ -493,7 +494,7 @@ class ServerSFDManagerDialog(QDialog):
                 row_number = self._sfd_table.model().add_row(sfd_info)  # Append a row
                 self._sfd_table.selectRow(row_number)   # Select inserted row (last one)
 
-                prompt.success_msgbox("Installed", f"Installed SFD {data.firmware_id}")
+                prompt.success_msgbox(tr("Installed"), tr("Installed SFD {firmware_id}").format(firmware_id=data.firmware_id))
 
             self._server_manager.schedule_client_request(
                 user_func=threded_func_upload,

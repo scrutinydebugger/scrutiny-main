@@ -11,6 +11,7 @@ from PySide6.QtCore import Signal, QObject, QSize
 
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class HMIStatusBar(QStatusBar):
@@ -43,7 +44,7 @@ class HMIStatusBar(QStatusBar):
             label.setContentsMargins(margin)
 
         self._mode_button = QToolButton()
-        self._mode_button.setText("Exit edit mode")
+        self._mode_button.setText(tr("Exit edit mode"))
         self._mode_button.clicked.connect(self._signals.exit_edit_mode)
 
         self.addWidget(self._widget_resize_label)
@@ -55,14 +56,14 @@ class HMIStatusBar(QStatusBar):
 
     def set_resize_size(self, size: Optional[QSize]) -> None:
         if size is not None:
-            self._widget_resize_label.setText(f"W:{size.width()} H:{size.height()}")
+            self._widget_resize_label.setText(tr("W:{w} H:{h}").format(w=size.width(), h=size.height()))
             self._widget_resize_label.setVisible(True)
         else:
             self._widget_resize_label.setVisible(False)
 
     def set_selected_count(self, v: Optional[int]) -> None:
         if v is not None:
-            self._selected_count_label.setText(f"Selected: {v} items")
+            self._selected_count_label.setText(tr("Selected: {v} items").format(v=v))
             self._selected_count_label.setVisible(True)
         else:
             self._selected_count_label.setVisible(False)

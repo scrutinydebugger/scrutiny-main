@@ -18,6 +18,7 @@ from scrutiny.gui.widgets.tooltip_form_layout import TooltipFormLayout
 
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class PenConfigStateDict(TypedDict):
@@ -62,12 +63,12 @@ class PenConfigWidget(QWidget):
 
         self._cmb_style = QComboBox()
         for label, style in self._PEN_STYLES.items():
-            self._cmb_style.addItem(label, style)
+            self._cmb_style.addItem(tr(label), style)
 
         form = TooltipFormLayout(self)
-        form.add_row_tooltip("Width:", self._spn_width, "Border width in px")
-        form.add_row_tooltip("Color:", self._btn_color, "Border color")
-        form.add_row_tooltip("Style:", self._cmb_style, "Border style")
+        form.add_row_tooltip(tr("Width:"), self._spn_width, tr("Border width in px"))
+        form.add_row_tooltip(tr("Color:"), self._btn_color, tr("Border color"))
+        form.add_row_tooltip(tr("Style:"), self._cmb_style, tr("Border style"))
 
         self._btn_color.setMaximumWidth(self._btn_color.sizeHint().width())
         self._cmb_style.setMaximumWidth(self._cmb_style.sizeHint().width())

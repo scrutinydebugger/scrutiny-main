@@ -18,6 +18,7 @@ from scrutiny.gui.core.scrutiny_drag_data import ScrutinyDragData
 from scrutiny.gui.components.locals.hmi.hmi_widgets.base_hmi_widget import BaseHMIWidget
 
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 # Autoload every sub modules of the library so they can be imported by reflection
 from scrutiny.gui.components.locals.hmi.hmi_widgets.graphics.circle_hmi_widget import CircleHMIWidget
@@ -134,13 +135,13 @@ class HMILibrary(QWidget):
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Control, "Control", [
+            HMILibraryCategoryWidget(LibraryCategory.Control, tr("Control"), [
                 ButtonHMIWidget,
                 SliderHMIWidget
             ])
         )
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Display, "Display", [
+            HMILibraryCategoryWidget(LibraryCategory.Display, tr("Display"), [
                 NumericalDisplayHMIWidget,
                 ColorIndicatorHMIWidget,
                 RadialGaugeHMIWidget,
@@ -149,7 +150,7 @@ class HMILibrary(QWidget):
         )
 
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Graphic, "Graphic", [
+            HMILibraryCategoryWidget(LibraryCategory.Graphic, tr("Graphic"), [
                 CircleHMIWidget,
                 RectangleHMIWidget,
                 LineHMIWidget,

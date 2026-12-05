@@ -24,6 +24,7 @@ from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
 from scrutiny.core import path_tools
 from scrutiny.gui.widgets import mixins as gui_mixins
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -81,7 +82,7 @@ class SearchResultTreeWidget(WatchableTreeWidget):
 
     def __init__(self, model: SearchResultTreeModel, parent: Optional[QWidget] = None) -> None:
         super().__init__(model, parent=parent)
-        self.set_header_labels(['', 'Path', 'Type', 'Enum'])
+        self.set_header_labels(['', tr('Path'), tr('Type'), tr('Enum')])
         self.setDragDropMode(self.DragDropMode.DragOnly)
         self.setDragEnabled(True)
         self.setDefaultDropAction(Qt.DropAction.CopyAction)
@@ -105,7 +106,7 @@ class SearchResultTreeWidget(WatchableTreeWidget):
             item = selected_items[0]
             self._signals.reveal_in_varlist.emit(item.fqn)
 
-        reveal_in_varlist_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Reveal in Variable List")
+        reveal_in_varlist_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Reveal in Variable List"))
         reveal_in_varlist_action.setEnabled(len(selected_items) == 1)
         reveal_in_varlist_action.triggered.connect(reveal_in_varlist_slot)
 
@@ -353,7 +354,7 @@ class SearchControlWidget(QWidget):
         self._timer_commit.timeout.connect(self._timer_commit_timeout_slot)
 
         self._txt_search = QLineEdit()
-        self._txt_search.setPlaceholderText("Search")
+        self._txt_search.setPlaceholderText(tr("Search"))
         self._txt_search.textChanged.connect(self._txt_changed_slot)
         self._txt_search.editingFinished.connect(self._commit_text)
 

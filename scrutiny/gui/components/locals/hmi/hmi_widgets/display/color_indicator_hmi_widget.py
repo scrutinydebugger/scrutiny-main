@@ -23,6 +23,7 @@ from scrutiny.gui.components.locals.hmi.common.serialization import deserialize_
 from scrutiny.gui.components.locals.hmi.common.hit_zones import EllipseHitZone
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.gui.components.locals.hmi.hmi_theme import HMITheme
 
@@ -71,8 +72,8 @@ class ColorIndicatorHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('operand1', 'Operand 1', tooltip="First operand (left) of the condition")
-        self.declare_value_slot('operand2', 'Operand 2', tooltip="Second operand (right) of the condition")
+        self.declare_value_slot('operand1', tr('Operand 1'), tooltip=tr("First operand (left) of the condition"))
+        self.declare_value_slot('operand2', tr('Operand 2'), tooltip=tr("Second operand (right) of the condition"))
 
         self._config_widget = QWidget()
 
@@ -91,18 +92,18 @@ class ColorIndicatorHMIWidget(BaseHMIWidget):
         self._cmb_operator.addItem("<", RelationalOperator.LE)
         self._cmb_operator.addItem("<=", RelationalOperator.LEQ)
 
-        self._cmb_active_behavior.addItem("Steady", ActiveBehavior.Steady)
-        self._cmb_active_behavior.addItem("Blink Slow", ActiveBehavior.BlinkSlow)
-        self._cmb_active_behavior.addItem("Blink Fast", ActiveBehavior.BlinkFast)
+        self._cmb_active_behavior.addItem(tr("Steady"), ActiveBehavior.Steady)
+        self._cmb_active_behavior.addItem(tr("Blink Slow"), ActiveBehavior.BlinkSlow)
+        self._cmb_active_behavior.addItem(tr("Blink Fast"), ActiveBehavior.BlinkFast)
 
         config_layout = QVBoxLayout(self._config_widget)
         config_layout.setContentsMargins(0, 0, 0, 0)
-        gb = QGroupBox("Configuration")
+        gb = QGroupBox(tr("Configuration"))
         gb_layout = TooltipFormLayout(gb)
-        gb_layout.add_row_tooltip("Condition", self._cmb_operator, "Condition operator")
-        gb_layout.add_row_tooltip("ON color", self._cmb_color_on, "Color of the indicator when the condition is true")
-        gb_layout.add_row_tooltip("OFF color", self._cmb_color_off, "Color of the indicator when the condition is false")
-        gb_layout.add_row_tooltip("Active Behavior", self._cmb_active_behavior, "Fill behavior of the indicator when the condition is true")
+        gb_layout.add_row_tooltip(tr("Condition"), self._cmb_operator, tr("Condition operator"))
+        gb_layout.add_row_tooltip(tr("ON color"), self._cmb_color_on, tr("Color of the indicator when the condition is true"))
+        gb_layout.add_row_tooltip(tr("OFF color"), self._cmb_color_off, tr("Color of the indicator when the condition is false"))
+        gb_layout.add_row_tooltip(tr("Active Behavior"), self._cmb_active_behavior, tr("Fill behavior of the indicator when the condition is true"))
         config_layout.addWidget(gb)
 
         self._cmb_operator.setCurrentIndex(self._cmb_operator.findData(RelationalOperator.NEQ))

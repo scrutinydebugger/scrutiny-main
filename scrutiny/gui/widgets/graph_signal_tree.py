@@ -32,6 +32,7 @@ from scrutiny.gui.widgets.watchable_tree import WatchableStandardItem, get_watch
 from scrutiny.gui.widgets.base_tree import BaseTreeModelWithStyle, BaseTreeView, SerializableItemIndexDescriptor
 from scrutiny.gui.widgets.scrutiny_qmenu import ScrutinyQMenu
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -180,8 +181,8 @@ class GraphSignalModel(BaseTreeModelWithStyle):
             watchable_item.setEditable(False)
         watchable_item.setDragEnabled(True)
 
-        watchable_item.appendRow(self._make_watchable_detail_data_row("y2"))
-        watchable_item.appendRow(self._make_watchable_detail_data_row("Δy"))
+        watchable_item.appendRow(self._make_watchable_detail_data_row(tr("y2")))
+        watchable_item.appendRow(self._make_watchable_detail_data_row(tr("Δy")))
 
         value_item = QStandardItem()
         value_item.setEditable(False)
@@ -214,7 +215,7 @@ class GraphSignalModel(BaseTreeModelWithStyle):
 
     def _get_last_axis_or_create(self) -> AxisStandardItem:
         if self.rowCount() == 0:
-            self.add_axis("Axis 1")
+            self.add_axis(tr("Axis 1"))
 
         axis_item = self.item(self.rowCount() - 1, self.axis_col())
         assert isinstance(axis_item, AxisStandardItem)
@@ -494,7 +495,7 @@ class GraphSignalTree(BaseTreeView):
         self._detail_filter_proxy = GraphSignalDetailFilterProxy()
         self._detail_filter_proxy.setSourceModel(self._model)
         self.setModel(self._detail_filter_proxy)
-        self._model.add_axis("Axis 1")
+        self._model.add_axis(tr("Axis 1"))
         self.setUniformRowHeights(True)   # Documentation says it helps performance
         self.setAnimated(False)
         self.header().setStretchLastSection(True)
@@ -566,13 +567,13 @@ class GraphSignalTree(BaseTreeView):
         selected_items_no_nested_unordered = [item for item in selected_items_no_nested_unordered if item is not None]
 
         def new_axis_action_slot() -> None:
-            self._model.appendRow(self._model.make_axis_row("New Axis"))
+            self._model.appendRow(self._model.make_axis_row(tr("New Axis")))
 
         def remove_action_slot() -> None:
             for item in selected_items_no_nested_unordered:
                 self._model.removeRow(item.row(), item.index().parent())
 
-        new_axis_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.GraphAxis), "New Axis")
+        new_axis_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.GraphAxis), tr("New Axis"))
         new_axis_action.triggered.connect(new_axis_action_slot)
 
         indexes = self._real_model_selected_indexes()
@@ -587,21 +588,21 @@ class GraphSignalTree(BaseTreeView):
                     all_visible = False
 
             if all_visible:
-                show_hide_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), "Hide")
+                show_hide_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), tr("Hide"))
 
                 def hide_action_slot() -> None:
                     for item in signals_with_series:
                         item.hide_series()
                 show_hide_action.triggered.connect(hide_action_slot)
             else:
-                show_hide_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Show")
+                show_hide_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Show"))
 
                 def show_action_slot() -> None:
                     for item in signals_with_series:
                         item.show_series()
                 show_hide_action.triggered.connect(show_action_slot)
 
-        remove_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), "Remove")
+        remove_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), tr("Remove"))
         remove_action.setEnabled(len(selected_items_no_nested_unordered) > 0)
         remove_action.triggered.connect(remove_action_slot)
 

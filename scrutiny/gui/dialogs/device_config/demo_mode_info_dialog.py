@@ -13,9 +13,9 @@ from PySide6.QtCore import Qt
 
 from scrutiny.tools.typing import *
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
-_TEXT = """
-# Demo device
+_TEXT = tr("""# Demo device
 <br/>
 
 
@@ -54,8 +54,7 @@ Its main purpose is to showcase how Scrutiny works without having to go through 
   - ``/Counter/Value`` : Points to  ``/static/main.cpp/counter``
   - ``/Alias To RPV2000`` : Points to  ``/rpv/x2000``
   - ``/RPV1000 with gain 1000`` : Points to  ``/rpv/x1000`` and apply a gain of 1000. (Random value ranging from 0 to 1000)
-
-"""
+""")
 
 
 class DemoModeInfoDialog(QDialog):
@@ -66,7 +65,7 @@ class DemoModeInfoDialog(QDialog):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self.setWindowTitle("Demo device")
+        self.setWindowTitle(tr("Demo device"))
         self.content_label = QLabel()
         self.content_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByKeyboard | Qt.TextInteractionFlag.TextSelectableByMouse)
         self.content_label.setTextFormat(Qt.TextFormat.MarkdownText)

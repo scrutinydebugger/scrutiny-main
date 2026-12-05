@@ -17,6 +17,7 @@ from scrutiny.gui.component_app_interface import AbstractComponentAppInterface
 from scrutiny.gui.components.locals.hmi.hmi_widgets.base_hmi_widget import BaseHMIWidget, WatchableValueType
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.gui.components.locals.hmi.common.numerical_text_display import (
     NumericalTextDisplay, NumericalTextDisplayStateDict, NumberFormattingConfig
@@ -35,14 +36,14 @@ class NumericalDisplayHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('val', 'Value', tooltip="The value to display as a number")
+        self.declare_value_slot('val', tr('Value'), tooltip=tr("The value to display as a number"))
 
         self._config_widget = QWidget()
         self._numerical_display = NumericalTextDisplay(self)
         self._numerical_display.set_border_width(4)
         config_layout = QVBoxLayout(self._config_widget)
         config_layout.setContentsMargins(0, 0, 0, 0)
-        gb = QGroupBox("Formatting")
+        gb = QGroupBox(tr("Formatting"))
         gb_layout = QVBoxLayout(gb)
         gb_layout.addWidget(self._numerical_display.get_number_format_config_widget())
         config_layout.addWidget(gb)
@@ -121,7 +122,7 @@ class NumericalDisplayHMIWidget(BaseHMIWidget):
         val = values['val']
 
         if val is None:
-            self._numerical_display.set_val("N/A")
+            self._numerical_display.set_val(tr("N/A"))
             self._numerical_display.set_alignment(Qt.AlignmentFlag.AlignCenter)
         else:
             self._numerical_display.set_val(val)

@@ -19,6 +19,7 @@ from scrutiny import sdk
 
 from pathlib import Path
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class MenuBar(QMenuBar):
@@ -53,34 +54,34 @@ class MenuBar(QMenuBar):
     def __init__(self, ) -> None:
         super().__init__()
         self._signals = self._Signals()
-        dashboard_menu = self.addMenu('Dashboard')
-        self._action_dashboard_open = dashboard_menu.addAction("Open", QKeySequence.StandardKey.Open)
+        dashboard_menu = self.addMenu(tr('Dashboard'))
+        self._action_dashboard_open = dashboard_menu.addAction(tr("Open"), QKeySequence.StandardKey.Open)
         self._action_dashboard_open.triggered.connect(self._signals.dashboard_open_click)
 
-        self._action_dashboard_save = dashboard_menu.addAction("Save", QKeySequence.StandardKey.Save)
+        self._action_dashboard_save = dashboard_menu.addAction(tr("Save"), QKeySequence.StandardKey.Save)
         self._action_dashboard_save.triggered.connect(self._signals.dashboard_save_click)
 
-        self._action_dashboard_save_as = dashboard_menu.addAction("Save as", QKeySequence.StandardKey.SaveAs)
+        self._action_dashboard_save_as = dashboard_menu.addAction(tr("Save as"), QKeySequence.StandardKey.SaveAs)
         self._action_dashboard_save_as.triggered.connect(self._signals.dashboard_save_as_click)
 
-        self._action_dashboard_clear = dashboard_menu.addAction("Clear")
+        self._action_dashboard_clear = dashboard_menu.addAction(tr("Clear"))
         self._action_dashboard_clear.triggered.connect(self._signals.dashboard_clear_click)
 
         dashboard_menu.addSeparator()
-        self._recent_action = dashboard_menu.addAction("Recent")
+        self._recent_action = dashboard_menu.addAction(tr("Recent"))
 
-        self._server_menu = self.addMenu("Server")
-        self._action_server_manage_firmwares = self._server_menu.addAction("Manage Firmwares")
+        self._server_menu = self.addMenu(tr("Server"))
+        self._action_server_manage_firmwares = self._server_menu.addAction(tr("Manage Firmwares"))
         self._action_server_manage_firmwares.triggered.connect(self._signals.server_firmwares_manage_click)
 
         import_values_kshortcut = QKeyCombination(Qt.KeyboardModifier.ControlModifier, Qt.Key.Key_I)
-        self._action_server_upload_values = self._server_menu.addAction("Import values (.scval)", import_values_kshortcut)
+        self._action_server_upload_values = self._server_menu.addAction(tr("Import values (.scval)"), import_values_kshortcut)
         self._action_server_upload_values.triggered.connect(self._signals.server_upload_values_click)
 
-        info_menu = self.addMenu("Info")
-        self._action_info_about = info_menu.addAction("About this software")
+        info_menu = self.addMenu(tr("Info"))
+        self._action_info_about = info_menu.addAction(tr("About this software"))
         self._action_info_about.triggered.connect(self._signals.info_about_click)
-        self._action_user_guide = info_menu.addAction("User Guide")
+        self._action_user_guide = info_menu.addAction(tr("User Guide"))
         self._action_user_guide.triggered.connect(self._signals.info_user_guide_click)
 
     @property

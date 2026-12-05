@@ -23,6 +23,7 @@ from scrutiny.gui.widgets.color_button import ColorButton
 
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class TextLabelHMIWidget(BaseHMIWidget):
@@ -46,13 +47,13 @@ class TextLabelHMIWidget(BaseHMIWidget):
         self._border_pen_config = PenConfigWidget()
         self._fill_brush_config = BrushConfigWidget()
         self._txt_content = QLineEdit()
-        self._txt_content.setText("New label")
+        self._txt_content.setText(tr("New label"))
 
         layout = QVBoxLayout(self._config_widget)
 
-        gb_text = QGroupBox("Text")
-        gb_border = QGroupBox("Border")
-        gb_fill = QGroupBox("Fill")
+        gb_text = QGroupBox(tr("Text"))
+        gb_border = QGroupBox(tr("Border"))
+        gb_fill = QGroupBox(tr("Fill"))
 
         gb_text_layout = TooltipFormLayout(gb_text)
         gb_border_layout = QVBoxLayout(gb_border)
@@ -69,8 +70,8 @@ class TextLabelHMIWidget(BaseHMIWidget):
         default_brush.setColor(HMITheme.Color.workzone_background())
         self._fill_brush_config.set_brush(default_brush)
 
-        gb_text_layout.add_row_tooltip("Text", self._txt_content, "Text to display")
-        gb_text_layout.add_row_tooltip("Font color", self._font_color_button, "Text color")
+        gb_text_layout.add_row_tooltip(tr("Text"), self._txt_content, tr("Text to display"))
+        gb_text_layout.add_row_tooltip(tr("Font color"), self._font_color_button, tr("Text color"))
 
         gb_border_layout.addWidget(self._border_pen_config)
         gb_fill_layout.addWidget(self._fill_brush_config)

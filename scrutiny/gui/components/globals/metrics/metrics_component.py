@@ -20,6 +20,7 @@ from scrutiny.gui.widgets.app_stats_display import ApplicationStatsDisplay
 from scrutiny.gui import assets
 from scrutiny.gui.themes import scrutiny_get_theme
 
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 from scrutiny import tools
 
@@ -53,7 +54,7 @@ class MetricsComponent(ScrutinyGUIBaseGlobalComponent):
         layout.addWidget(self._app_stats)
 
         self._local_reset_btn = QPushButton()
-        self._local_reset_btn.setText("Reset local values")
+        self._local_reset_btn.setText(tr("Reset local values"))
         self._local_reset_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
         self._local_reset_btn.clicked.connect(self._btn_reset_local_click_slot)
         layout.addWidget(self._local_reset_btn)

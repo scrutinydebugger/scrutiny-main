@@ -57,6 +57,7 @@ from scrutiny.gui.core.watchable_registry.fqn import FQN
 from scrutiny.gui.core.watchable_registry.common import RegistryNodeType
 from scrutiny.gui.core.watchable_registry.nodes import ServerStorageEntryNode
 from scrutiny.gui.core.gui_math_watchable import GUIMathWatchable
+from scrutiny.gui.lang.translator import tr
 
 
 class DisplaySource(enum.Enum):
@@ -335,7 +336,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             self._x1val_label = QLabel()
             self._x2val_label = QLabel()
             self._xdiffval_label = QLabel()
-            self._chk_show_trigger = QCheckBox("Show Trigger")
+            self._chk_show_trigger = QCheckBox(tr("Show Trigger"))
             self._chk_show_trigger.checkStateChanged.connect(self._chk_show_trigger_changed_slot)
 
             # Series on continuous graph don't have their X value aligned.
@@ -394,9 +395,9 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
 
             clear_acquire_line = QWidget()
             clear_acquire_line_layout = QHBoxLayout(clear_acquire_line)
-            self._btn_acquire = QPushButton("Acquire")
+            self._btn_acquire = QPushButton(tr("Acquire"))
             self._btn_acquire.clicked.connect(self._btn_acquire_slot)
-            self._btn_clear = QPushButton("Clear")
+            self._btn_clear = QPushButton(tr("Clear"))
             self._btn_clear.clicked.connect(self._btn_clear_slot)
 
             clear_acquire_line_layout.addWidget(self._btn_clear)
@@ -415,15 +416,15 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             container_layout = QVBoxLayout(container)
             container_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-            self._chk_browse_loaded_sfd_only = QCheckBox("Loaded firmware only")
-            self._chk_browse_loaded_sfd_only.setToolTip("Load acquisition taken with the same firmware that the device you're connected to is using.")
+            self._chk_browse_loaded_sfd_only = QCheckBox(tr("Loaded firmware only"))
+            self._chk_browse_loaded_sfd_only.setToolTip(tr("Load acquisition taken with the same firmware that the device you're connected to is using."))
             self._chk_browse_loaded_sfd_only.checkStateChanged.connect(self._checkbox_filter_sfd_checkstate_change_slot)
             if self.app.server_manager.get_loaded_sfd() is None:
                 self._chk_browse_loaded_sfd_only.setDisabled(True)
 
             self._graph_browse_list_widget = GraphBrowseListWidget()
-            self._btn_delete_all = QPushButton(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), " Delete All")
-            self._btn_load_more = QPushButton("Load")
+            self._btn_delete_all = QPushButton(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), " " + tr("Delete All"))
+            self._btn_load_more = QPushButton(tr("Load"))
             self._browse_feedback_label = FeedbackLabel()
 
             btn_line = QWidget()
@@ -450,8 +451,8 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             browse_tab_content = make_browse_left_pane()
 
             tab = QTabWidget()
-            tab.addTab(acquire_tab_content, "Acquire")
-            tab.addTab(browse_tab_content, "Browse")
+            tab.addTab(acquire_tab_content, tr("Acquire"))
+            tab.addTab(browse_tab_content, tr("Browse"))
 
             tab.currentChanged.connect(self._current_tab_changed_slot)
 
@@ -717,9 +718,9 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             self._signal_tree.update_all_availabilities()
 
         if not self._state.initial_load_completed:
-            self._btn_load_more.setText("Load")
+            self._btn_load_more.setText(tr("Load"))
         else:
-            self._btn_load_more.setText("Load more")
+            self._btn_load_more.setText(tr("Load more"))
 
         if self._state.must_display_show_trigger_checkbox():
             self._chk_show_trigger.show()
@@ -947,14 +948,14 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
 
         # Enable the chart cursor so it can display values in the signal tree
         def update_xval(data: XValuesData) -> None:
-            self._x1val_label.setText("%s (x1) : %g" % (acquisition.xdata.name, data.x1val))
+            self._x1val_label.setText(tr("{name} (x1) : {val}").format(name=acquisition.xdata.name, val="%g" % data.x1val))
             self._x1val_label.setVisible(data.x1enabled)
 
-            self._x2val_label.setText("%s (x2) : %g" % (acquisition.xdata.name, data.x2val))
+            self._x2val_label.setText(tr("{name} (x2) : {val}").format(name=acquisition.xdata.name, val="%g" % data.x2val))
             self._x2val_label.setVisible(data.x2enabled)
 
             delta = abs(data.x1val - data.x2val)
-            self._xdiffval_label.setText("Δx : %g" % delta)
+            self._xdiffval_label.setText(tr("Δx : {val}").format(val="%g" % delta))
             self._xdiffval_label.setVisible(data.x1enabled and data.x2enabled)
 
         self._chartview.configure_chart_cursor(self._signal_tree, update_xval)
@@ -986,41 +987,41 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         This event is forwarded by the chartview through a signal."""
         context_menu = ScrutinyQMenu()
 
-        context_menu.addSection("Zoom")
+        context_menu.addSection(tr("Zoom"))
 
         # Reset zoom
-        reset_zoom_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Zoom100), "Reset zoom")
+        reset_zoom_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Zoom100), tr("Reset zoom"))
         reset_zoom_action.triggered.connect(self._reset_zoom_slot)
         reset_zoom_action.setEnabled(self._state.enable_reset_zoom_button())
 
-        context_menu.addSection("Visibility")
+        context_menu.addSection(tr("Visibility"))
         # Chart toolbar
         if self._chart_toolbar.isVisible():
             def hide_chart_toolbar() -> None:
                 self._state.hide_chart_toolbar()
                 self._apply_internal_state()
-            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), "Hide toolbar")
+            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), tr("Hide toolbar"))
             show_hide_toolbar.triggered.connect(hide_chart_toolbar)
         else:
             def allow_chart_toolbar() -> None:
                 self._state.allow_chart_toolbar()
                 self._apply_internal_state()
-            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Show toolbar")
+            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Show toolbar"))
             show_hide_toolbar.triggered.connect(allow_chart_toolbar)
         show_hide_toolbar.setEnabled(self._state.can_display_toolbar())
 
-        context_menu.addSection("Export")
+        context_menu.addSection(tr("Export"))
         # Save image
-        save_img_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Image), "Save as image")
+        save_img_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Image), tr("Save as image"))
         save_img_action.triggered.connect(self._save_image_slot)
         save_img_action.setEnabled(self._state.allow_save_image())
 
         # Save CSV
-        save_csv_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.CSV), "Save as CSV")
+        save_csv_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.CSV), tr("Save as CSV"))
         save_csv_action.triggered.connect(self._save_csv_slot)
         save_csv_action.setEnabled(self._state.allow_save_csv())
 
-        context_menu.addSection("Content")
+        context_menu.addSection(tr("Content"))
         # Grid Settings
         chart_mixins.add_grid_config_action(self._chartview.chart(), menu=context_menu)
 
@@ -1028,12 +1029,12 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             if self._xaxis is not None:
                 dialog = ChartRangeEditDialog(self._xaxis, self._yaxes)
                 dialog.exec()   # Exec because dialog has no parent. Will get destroyed when going out of scope
-        edit_range_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.YRange), "Axes range")
+        edit_range_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.YRange), tr("Axes range"))
         edit_range_action.triggered.connect(range_edit_slot)
         edit_range_action.setEnabled(self._state.enable_edit_range_menu())
 
         # Clear
-        clear_chart_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), "Clear")
+        clear_chart_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), tr("Clear"))
         clear_chart_action.triggered.connect(self._clear_graph)
         clear_chart_action.setEnabled(self._state.enable_clear_button())
 
@@ -1073,7 +1074,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         except Exception as e:
             logfilepath = "<noname>" if filepath is None else str(filepath)
             tools.log_exception(self.logger, e, f"Error while saving graph into {logfilepath}")
-            prompt.exception_msgbox(e, "Failed to save", f"Failed to save the graph to {logfilepath}")
+            prompt.exception_msgbox(e, tr("Failed to save"), tr("Failed to save the graph to {path}").format(path=logfilepath))
 
     def _save_csv_slot(self) -> None:
         """When the user right-click the graph then click "Save as CSV" """
@@ -1090,7 +1091,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             # This runs in a different thread
             if exception is not None:
                 tools.log_exception(self.logger, exception, f"Error while saving graph into {filepath}")
-                invoke_in_qt_thread(lambda: prompt.exception_msgbox(exception, "Failed to save", f"Failed to save the graph to {filepath}"))
+                invoke_in_qt_thread(lambda: prompt.exception_msgbox(exception, tr("Failed to save"), tr("Failed to save the graph to {path}").format(path=filepath)))
 
         loaded_sfd = self.app.server_manager.get_loaded_sfd()
         connected_device_info = self.app.server_manager.get_device_info()
@@ -1203,12 +1204,12 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
                 elif parsed_fqn.node_type == RegistryNodeType.Math:
                     math_watchable = self.app.watchable_registry.get_math_watchable_node(parsed_fqn.math_signature)
                     if math_watchable is None:
-                        self._acquire_feedback_label.set_error(f"Math item {signal_item.text()} missing")
+                        self._acquire_feedback_label.set_error(tr("Math item {name} missing").format(name=signal_item.text()))
                         return
 
                     datalogging_math = math_watchable.to_datalogging_config()
                     if datalogging_math is None:
-                        self._acquire_feedback_label.set_error(f"Math item {signal_item.text()} is not complete")
+                        self._acquire_feedback_label.set_error(tr("Math item {name} is not complete").format(name=signal_item.text()))
                         return
 
                     nb_math_signals += 1
@@ -1230,9 +1231,9 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
 
         if nb_server_signals == 0:
             if nb_math_signals > 0:
-                self._acquire_feedback_label.set_error("No device signals to acquire. Math constants are excluded")
+                self._acquire_feedback_label.set_error(tr("No device signals to acquire. Math constants are excluded"))
             else:
-                self._acquire_feedback_label.set_error("No device signals to acquire")
+                self._acquire_feedback_label.set_error(tr("No device signals to acquire"))
             return
 
         # Starting form here,  the config given by the user is valid. We need to request the server now
@@ -1246,7 +1247,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         # Promises could be nice here, we don't have that.
 
         self._state.waiting_on_graph = True
-        self._chart_status_overlay.set(assets.Icons.ThreeDots, "Configuring")
+        self._chart_status_overlay.set(assets.Icons.ThreeDots, tr("Configuring"))
         self._apply_internal_state()
 
         self.logger.debug(f"Requesting datalog for config {config}")
@@ -1273,7 +1274,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             else:
                 self._request_to_ignore_completions.clear()
 
-            self._chart_status_overlay.set(assets.Icons.ThreeDots, "Waiting for trigger...")
+            self._chart_status_overlay.set(assets.Icons.ThreeDots, tr("Waiting for trigger..."))
 
             # We have a pending request. Launch a background task to wait for completion.
             def bg_thread_wait_for_completion(client: ScrutinyClient) -> None:
@@ -1321,7 +1322,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             ui_thread_callback=qt_thread_datalog_started
         )
 
-        self._acquire_feedback_label.set_info("Acquisition requested")
+        self._acquire_feedback_label.set_info(tr("Acquisition requested"))
 
     def _update_acquiring_overlay(self) -> None:
         """When an acquisition is in progress, an overlay on the chart display the progress. This method updates the message
@@ -1338,14 +1339,14 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             if info.datalogging.state == DataloggingState.Standby:
                 self._chart_status_overlay.set(None, "")
             elif info.datalogging.state == DataloggingState.WaitForTrigger:
-                self._chart_status_overlay.set(assets.Icons.ThreeDots, "Waiting for trigger...")
+                self._chart_status_overlay.set(assets.Icons.ThreeDots, tr("Waiting for trigger..."))
             elif info.datalogging.state == DataloggingState.Acquiring:
-                s = "Acquiring"
+                s = tr("Acquiring")
                 if percent is not None:
                     s += f" ({percent}%)"
                 self._chart_status_overlay.set(assets.Icons.ThreeDots, s)
             elif info.datalogging.state == DataloggingState.Downloading:
-                s = "Downloading"
+                s = tr("Downloading")
                 if percent is not None:
                     s += f" ({percent}%)"
                 self._chart_status_overlay.set(assets.Icons.Download, s)
@@ -1469,7 +1470,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             if acq is not None and error is None:
                 self._display_acquisition(acq, source=DisplaySource.RELOADED)
             else:
-                self._display_graph_error("Cannot show graph: " + str(error))
+                self._display_graph_error(tr("Cannot show graph: {error}").format(error=error))
 
         self.app.server_manager.schedule_client_request(bg_thread_download, qt_thread_show)
 
@@ -1483,7 +1484,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             if self._teared_down:
                 return
             if error is not None:
-                self._browse_feedback_label.set_error(f'Failed to rename acquisition to "{new_name}". {error}')
+                self._browse_feedback_label.set_error(tr('Failed to rename acquisition to "{name}". {error}').format(name=new_name, error=error))
             else:
                 self._browse_feedback_label.clear()
 
@@ -1491,7 +1492,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
 
     def _request_delete_single_slot(self, reference_ids: List[str]) -> None:
         """Called when the user requests to delete a single acquisition from the server storage"""
-        self._browse_feedback_label.set_info("Deleting...")
+        self._browse_feedback_label.set_info(tr("Deleting..."))
         success_count = tools.MutableInt(0)
 
         def bg_thread_delete(reference_id: str, client: ScrutinyClient) -> None:
@@ -1502,7 +1503,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
                 return
 
             if error is not None:
-                self._browse_feedback_label.set_error(f"Failed to delete. {error}")
+                self._browse_feedback_label.set_error(tr("Failed to delete. {error}").format(error=error))
             else:
                 success_count.val += 1
                 if len(reference_ids) == success_count.val:
@@ -1519,7 +1520,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         self._state.initial_load_completed = False
         self._state.load_list_in_progress = True
         self._graph_browse_list_widget.clear()
-        self._browse_feedback_label.set_info("Downloading...")
+        self._browse_feedback_label.set_info(tr("Downloading..."))
         self._apply_internal_state()
 
         # If there is a firmware loaded and the user wants to filter by it.
@@ -1549,7 +1550,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
                 self._browse_feedback_label.clear()
                 self._graph_browse_list_widget.autosize_columns()
             else:
-                msg = "Failed to download the datalogging data."
+                msg = tr("Failed to download the datalogging data.")
                 if error is not None:
                     msg += f" {error}"
                 self._browse_feedback_label.set_error(msg)
@@ -1565,8 +1566,8 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         """ The "Delete All" button has been pressed """
         msgbox = QMessageBox(self)
         msgbox.setIcon(QMessageBox.Icon.Warning)
-        msgbox.setWindowTitle("Are you sure?")
-        msgbox.setText("You are about to delete all datalogging acquisition on the server.\nProceed?")
+        msgbox.setWindowTitle(tr("Are you sure?"))
+        msgbox.setText(tr("You are about to delete all datalogging acquisition on the server.\nProceed?"))
         msgbox.setStandardButtons(QMessageBox.StandardButton.No | QMessageBox.StandardButton.Yes)
         msgbox.setDefaultButton(QMessageBox.StandardButton.No)
 
@@ -1578,7 +1579,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
 
     def _request_delete_all(self) -> None:
         """Called when the user request to delete all the acquisitions in the server storage"""
-        self._browse_feedback_label.set_info("Clearing storage...")
+        self._browse_feedback_label.set_info(tr("Clearing storage..."))
 
         def bg_thread_clear(client: ScrutinyClient) -> None:
             client.clear_datalogging_storage()
@@ -1587,7 +1588,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
             if self._teared_down:
                 return
             if error is not None:
-                msg = f"Failed to clear the datalogging storage. {error}"
+                msg = tr("Failed to clear the datalogging storage. {error}").format(error=error)
                 self._browse_feedback_label.set_error(msg)
             else:
                 self._browse_feedback_label.clear()
@@ -1607,7 +1608,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
         assert self._oldest_acquisition_downloaded is not None
 
         self._apply_internal_state()
-        self._browse_feedback_label.set_info("Downloading...")
+        self._browse_feedback_label.set_info(tr("Downloading..."))
 
         def bg_thread_download(client: ScrutinyClient) -> List[DataloggingStorageEntry]:
             return client.list_stored_datalogging_acquisitions(
@@ -1624,7 +1625,7 @@ class EmbeddedGraphComponent(ScrutinyGUIBaseLocalComponent):
                 self._receive_acquisition_list(result)
                 self._browse_feedback_label.clear()
             else:
-                msg = "Failed to download the datalogging data."
+                msg = tr("Failed to download the datalogging data.")
                 if error is not None:
                     msg += f" {error}"
                 self._browse_feedback_label.set_error(msg)

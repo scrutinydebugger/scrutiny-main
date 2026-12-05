@@ -47,6 +47,7 @@ from scrutiny.gui.core.persistent_data import gui_persistent_data
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.sdk.listeners.csv_logger import CSVLogger
 from scrutiny.gui.components.common import chart_mixins
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -265,9 +266,9 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
 
             self._btn_start_stop = QPushButton("")
             self._btn_start_stop.clicked.connect(self._btn_start_stop_slot)
-            self._btn_pause = QPushButton("Pause")
+            self._btn_pause = QPushButton(tr("Pause"))
             self._btn_pause.clicked.connect(self._btn_pause_slot)
-            self._btn_clear = QPushButton("Clear")
+            self._btn_clear = QPushButton(tr("Clear"))
             self._btn_clear.clicked.connect(self._btn_clear_slot)
 
             param_widget = QWidget()
@@ -280,7 +281,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
             self._spinbox_graph_max_width.valueChanged.connect(self._spinbox_graph_max_width_changed_slot)
             self._spinbox_graph_max_width.setKeyboardTracking(False)
 
-            param_layout.addRow("Graph width (s)", self._spinbox_graph_max_width)
+            param_layout.addRow(tr("Graph width (s)"), self._spinbox_graph_max_width)
 
             self._feedback_label = FeedbackLabel()
             self._graph_maintenance_timer = QTimer()
@@ -314,7 +315,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
         def make_left_side() -> QWidget:
             chart = ScrutinyChart()
             xaxis = ScrutinyValueAxisWithMinMax()
-            xaxis.setTitleText("Time [s]")
+            xaxis.setTitleText(tr("Time [s]"))
             xaxis.setTitleVisible(True)
             xaxis.deemphasize()   # Default state
 
@@ -521,7 +522,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
             return
 
         if self._spinbox_graph_max_width.value() == 0:
-            self._report_error("Invalid graph width")
+            self._report_error(tr("Invalid graph width"))
             return
 
         self._graph_max_width = float(self._spinbox_graph_max_width.value())    # User input
@@ -533,11 +534,11 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
             self.clear_graph()
             signals = self._signal_tree.get_signals()   # Read the tree on the right menu
             if len(signals) == 0:
-                self._report_error("No signals")
+                self._report_error(tr("No signals"))
                 return
 
             if len(signals) > self.MAX_SIGNALS:
-                self._report_error(f"Too many signals. Max={self.MAX_SIGNALS}")
+                self._report_error(tr("Too many signals. Max={max}").format(max=self.MAX_SIGNALS))
                 return
 
             self._get_x_axis().setRange(0, 1)
@@ -555,7 +556,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
                         # update_rate=None means as fast as possible
                         registry_id = self.app.watchable_registry.watch_fqn(self._watcher_id(), signal_item.fqn, update_rate=None)
                     except WatchableRegistryNodeNotFoundError as e:
-                        self._report_error(f"Signal {signal_item.text()} is not available.")
+                        self._report_error(tr("Signal {name} is not available.").format(name=signal_item.text()))
                         self.app.watchable_registry.unwatch_all(self._watcher_id())
                         self.clear_graph()
                         return
@@ -586,7 +587,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
                     gui_persistent_data.global_namespace().set_last_save_dir(self._csv_logger.get_folder())
                 except Exception as e:
                     self._csv_logger = None
-                    self._report_error(f"Cannot start CSV logging. {e}")
+                    self._report_error(tr("Cannot start CSV logging. {error}").format(error=e))
                     self.app.watchable_registry.unwatch_all(self._watcher_id())
                     self.clear_graph()
                     return
@@ -682,14 +683,14 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
     # region Internal
 
     def _update_xval(self, data: XValuesData) -> None:
-        self._x1val_label.setText("Time [s] (x1) : %g" % data.x1val)
+        self._x1val_label.setText(tr("Time [s] (x1) : {val}").format(val="%g" % data.x1val))
         self._x1val_label.setVisible(data.x1enabled)
 
-        self._x2val_label.setText("Time [s] (x2) : %g" % data.x2val)
+        self._x2val_label.setText(tr("Time [s] (x2) : {val}").format(val="%g" % data.x2val))
         self._x2val_label.setVisible(data.x2enabled)
 
         delta = abs(data.x1val - data.x2val)
-        self._xdiffval_label.setText("Δx : %g" % delta)
+        self._xdiffval_label.setText(tr("Δx : {val}").format(val="%g" % delta))
         self._xdiffval_label.setVisible(data.x1enabled and data.x2enabled)
 
     def _get_x_axis(self) -> ScrutinyValueAxisWithMinMax:
@@ -829,14 +830,14 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
     def _apply_internal_state(self) -> None:
         """Update all the widgets based on our internal state variables"""
         if self._state.acquiring:
-            self._btn_start_stop.setText("Stop")
+            self._btn_start_stop.setText(tr("Stop"))
         else:
-            self._btn_start_stop.setText("Start")
+            self._btn_start_stop.setText(tr("Start"))
 
         if self._state.paused:
-            self._btn_pause.setText("Unpause")
+            self._btn_pause.setText(tr("Unpause"))
         else:
-            self._btn_pause.setText("Pause")
+            self._btn_pause.setText(tr("Pause"))
 
         self._btn_start_stop.setEnabled(self._state.enable_startstop_button())
         self._btn_pause.setEnabled(self._state.enable_pause_button())
@@ -889,7 +890,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
                 self._csv_logger.write(updates, signal_ids)
             except Exception as e:
                 tools.log_exception(self.logger, e, "CSV logger failed to write")
-                self._report_error(f"Error while logging CSV. \n {e}")
+                self._report_error(tr("Error while logging CSV. \n {error}").format(error=e))
                 self._csv_logger.stop()
                 self._csv_logger = None
 
@@ -1102,7 +1103,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
         if self._csv_logger is not None:
             filepath = self._csv_logger.get_actual_filename()
             if filepath is not None:
-                self._report_info(f"Writing: {filepath.name}")
+                self._report_info(tr("Writing: {filename}").format(filename=filepath.name))
 
     def _series_hovered_slot(self, signal_item: ChartSeriesWatchableStandardItem, point: QPointF, state: bool) -> None:
         """Called by QtChart when the mouse is over a point of a series. state=``True`` when the mouse enter the point. ``False`` when it leaves"""
@@ -1137,20 +1138,20 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
         This event is forwarded by the chartview through a signal."""
         context_menu = ScrutinyQMenu()
 
-        context_menu.addSection("Zoom")
+        context_menu.addSection(tr("Zoom"))
 
         # Reset zoom
-        reset_zoom_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Zoom100), "Reset zoom")
+        reset_zoom_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Zoom100), tr("Reset zoom"))
         reset_zoom_action.triggered.connect(self._reset_zoom_slot)
         reset_zoom_action.setEnabled(self._state.enable_reset_zoom_button())
 
-        context_menu.addSection("Visibility")
+        context_menu.addSection(tr("Visibility"))
         # Chart stats overlay
         if self._stats.is_overlay_allowed():
-            show_hide_stats = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), "Hide stats")
+            show_hide_stats = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), tr("Hide stats"))
             show_hide_stats.triggered.connect(self._stats.disallow_overlay)
         else:
-            show_hide_stats = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Show stats")
+            show_hide_stats = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Show stats"))
             show_hide_stats.triggered.connect(self._stats.allow_overlay)
 
         show_hide_stats.setEnabled(self._state.enable_showhide_stats_button())
@@ -1160,34 +1161,34 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
             def hide_chart_toolbar() -> None:
                 self._state.hide_chart_toolbar()
                 self._apply_internal_state()
-            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), "Hide toolbar")
+            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.EyeBar), tr("Hide toolbar"))
             show_hide_toolbar.triggered.connect(hide_chart_toolbar)
         else:
             def allow_chart_toolbar() -> None:
                 self._state.allow_chart_toolbar()
                 self._apply_internal_state()
-            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Show toolbar")
+            show_hide_toolbar = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Show toolbar"))
             show_hide_toolbar.triggered.connect(allow_chart_toolbar)
         show_hide_toolbar.setEnabled(self._state.can_display_toolbar())
 
-        context_menu.addSection("Export")
+        context_menu.addSection(tr("Export"))
         # Save image
-        save_img_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Image), "Save as image")
+        save_img_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Image), tr("Save as image"))
         save_img_action.triggered.connect(self._save_image_slot)
         save_img_action.setEnabled(self._state.allow_save_image())
 
         # Save CSV
-        save_csv_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.CSV), "Save as CSV")
+        save_csv_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.CSV), tr("Save as CSV"))
         save_csv_action.triggered.connect(self._save_csv_slot)
         save_csv_action.setEnabled(self._state.allow_save_csv())
 
-        context_menu.addSection("Content")
+        context_menu.addSection(tr("Content"))
         chart_mixins.add_grid_config_action(self._chartview.chart(), menu=context_menu)
 
         def range_edit_slot() -> None:
             dialog = ChartRangeEditDialog(self._get_x_axis(), self._yaxes)
             dialog.exec()   # Exec because dialog ahs no parent. Will get destroyed when going out of scope
-        edit_range_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.YRange), "Axes range")
+        edit_range_action = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.YRange), tr("Axes range"))
         edit_range_action.triggered.connect(range_edit_slot)
         edit_range_action.setEnabled(self._state.enable_edit_range_menu())
 
@@ -1224,7 +1225,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
         except Exception as e:
             logfilepath = "<noname>" if filepath is None else str(filepath)
             tools.log_exception(self.logger, e, f"Error while saving graph into {logfilepath}")
-            prompt.exception_msgbox(e, "Failed to save", f"Failed to save the graph to {logfilepath}")
+            prompt.exception_msgbox(e, tr("Failed to save"), tr("Failed to save the graph to {path}").format(path=logfilepath))
 
     def _save_csv_slot(self) -> None:
         """When the user right-click the graph then click "Save as CSV" """
@@ -1239,7 +1240,7 @@ class ContinuousGraphComponent(ScrutinyGUIBaseLocalComponent):
             # This runs in a different thread
             if exception is not None:
                 tools.log_exception(self.logger, exception, f"Error while saving graph into {filepath}")
-                invoke_in_qt_thread(lambda: prompt.exception_msgbox(exception, "Failed to save", f"Failed to save the graph to {filepath}"))
+                invoke_in_qt_thread(lambda: prompt.exception_msgbox(exception, tr("Failed to save"), tr("Failed to save the graph to {path}").format(path=filepath)))
 
         # Todo : Add visual "saving..." feedback ?
         export_chart_csv_threaded(

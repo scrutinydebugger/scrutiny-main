@@ -1,0 +1,96 @@
+__all__ = ['tr', 'Translator', 'LangCode', 'Language']
+
+import logging
+import importlib
+from dataclasses import dataclass
+
+from scrutiny.tools.typing import *
+from scrutiny.gui.core.persistent_data import gui_persistent_data
+from scrutiny.gui.lang.lang_code import LangCode
+
+
+DEFAULT_LANG = LangCode.English
+
+
+@dataclass
+class Language:
+    code: LangCode
+    name: str
+
+
+class Translator:
+    PERSISTENT_DATA_KEY = 'lang'
+
+    AVAILABLE_LANGUAGES = {
+        LangCode.English: Language(LangCode.English, "English"),
+        LangCode.French: Language(LangCode.French, "Fran\u00e7ais"),
+        LangCode.Chinese: Language(LangCode.Chinese, "\u7b80\u4f53\u4e2d\u6587"),
+        LangCode.Hindi: Language(LangCode.Hindi, "\u0939\u093f\u0928\u094d\u0926\u0940"),
+        LangCode.German: Language(LangCode.German, "Deutsch"),
+        LangCode.Spanish: Language(LangCode.Spanish, "Espa\u00f1ol"),
+    }
+
+    _logger: logging.Logger
+    _lang_mapping: Dict[str, str]
+    _current_lang: LangCode
+
+    def __init__(self) -> None:
+        self._logger = logging.getLogger(self.__class__.__name__)
+        self._lang_mapping = {}
+        self._current_lang = DEFAULT_LANG
+
+        try:
+            lang = LangCode(gui_persistent_data.global_namespace().get_str(self.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
+        except Exception:
+            lang = DEFAULT_LANG
+        self.set_language(lang)
+
+    @classmethod
+    def get_available_languages(cls) -> Dict[LangCode, Language]:
+        return cls.AVAILABLE_LANGUAGES.copy()
+
+    def get_language(self) -> LangCode:
+        return self._current_lang
+
+    def set_language(self, lang_code: LangCode) -> bool:
+        if lang_code not in self.AVAILABLE_LANGUAGES:
+            self._logger.error(f"Unknown language code '{lang_code}', falling back to English")
+            lang_code = DEFAULT_LANG
+        self._current_lang = lang_code
+        try:
+            module = importlib.import_module(f'.mappings.{lang_code.value}', package=__package__)
+        except ImportError as e:
+            self._logger.error(f"No translation module available for {lang_code}. {e}")
+            self._lang_mapping = {}
+            return False
+
+        mapping = getattr(module, "MAPPING", None)
+        if mapping is None:
+            self._logger.error(f"No translation mapping available for {lang_code}")
+            self._lang_mapping = {}
+            return False
+
+        self._lang_mapping = mapping
+        return True
+
+    def translate(self, s: str) -> str:
+        translated = self._lang_mapping.get(s, None)
+        if translated is None:
+            if self._logger.isEnabledFor(logging.DEBUG):
+                self._logger.debug(f"Missing translation for key='{s}' in language '{self._current_lang.value}'")
+            return s
+        return translated
+
+    def get_active_mapping(self) -> Dict[str, str]:
+        return self._lang_mapping.copy()
+
+
+global_translator = Translator()
+
+
+def tr(key: str) -> str:
+    return global_translator.translate(key)
+
+
+def set_lang(lang: LangCode) -> None:
+    global_translator.set_language(lang)

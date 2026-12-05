@@ -23,6 +23,7 @@ from scrutiny import tools
 from scrutiny.gui.widgets.graph_signal_tree import AxisContent
 from scrutiny.gui.core.persistent_data import gui_persistent_data
 
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 
@@ -39,9 +40,9 @@ def make_csv_headers(
     if datetime_format is None:
         datetime_format = gui_persistent_data.global_namespace().long_datetime_format()
     now_str = datetime.now().strftime(datetime_format)
-    device_id = "N/A"
-    firmware_id = "N/A"
-    project_name = "N/A"
+    device_id = tr("N/A")
+    firmware_id = tr("N/A")
+    project_name = tr("N/A")
 
     if device is not None:
         device_id = device.device_id
@@ -54,11 +55,11 @@ def make_csv_headers(
                 if sfd.metadata.version is not None:
                     project_name += " V" + sfd.metadata.version
     return [
-        ['Created on', now_str],
-        ['Created with', f"Scrutiny V{scrutiny.__version__}"],
-        ['Device ID', device_id],       # ID hardcoded in the device firmware
-        ['Firmware ID', firmware_id],   # ID inside the SFD. Will normally match the device ID unless the user forced the server to use a different firmware
-        ['Project name', project_name]
+        [tr('Created on'), now_str],
+        [tr('Created with'), f"Scrutiny V{scrutiny.__version__}"],
+        [tr('Device ID'), device_id],       # ID hardcoded in the device firmware
+        [tr('Firmware ID'), firmware_id],   # ID inside the SFD. Will normally match the device ID unless the user forced the server to use a different firmware
+        [tr('Project name'), project_name]
     ]
 
 
@@ -68,7 +69,7 @@ def export_chart_csv_threaded(
         finished_callback: Callable[[Optional[Exception]], None],
         device: Optional[sdk.DeviceInfo] = None,
         sfd: Optional[sdk.SFDInfo] = None,
-        x_axis_name: str = 'Time [s]',
+        x_axis_name: str = tr('Time [s]'),
         datetime_zero_sec: Optional[datetime] = None
 ) -> None:
     """Helper function that export a Scrutiny graph content to a CSV file.
@@ -83,7 +84,7 @@ def export_chart_csv_threaded(
     :param datetime_zero_sec: The datetime associated with time 0. When provided, adds an absolute time column shown as datetime.
     """
 
-    DATETIME_HEADER = 'Datetime'
+    DATETIME_HEADER = tr('Datetime')
 
     series_fqn: List[str] = []
     series_list: List[QLineSeries] = []
@@ -117,7 +118,7 @@ def export_chart_csv_threaded(
                 if datetime_zero_sec is not None:
                     headers.append(DATETIME_HEADER)
                     watchable_paths.append("")
-                headers.extend([x_axis_name] + [series.name() for series in series_list] + ["New Values"])
+                headers.extend([x_axis_name] + [series.name() for series in series_list] + [tr("New Values")])
                 watchable_paths.extend([""] + series_fqn + [""])
 
                 writer.writerow(watchable_paths)    # Full path to the watchable

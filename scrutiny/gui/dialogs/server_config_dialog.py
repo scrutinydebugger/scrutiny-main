@@ -28,6 +28,7 @@ from scrutiny.gui.core.local_server_runner import LocalServerRunner
 from scrutiny.gui.core.persistent_data import gui_persistent_data, AppPersistentData
 from scrutiny.gui import assets
 from scrutiny.gui.tools import prompt
+from scrutiny.gui.lang.translator import tr
 from scrutiny import tools
 
 from scrutiny.tools.typing import *
@@ -62,18 +63,18 @@ class LocalServerStateLabel(QWidget):
     def set_state(self, state: LocalServerRunner.State, pid: Optional[int]) -> None:
         """Update the display based on the state of the runner"""
         if state == LocalServerRunner.State.STOPPED:
-            text = "Stopped"
+            text = tr("Stopped")
             icon = self.ICON_RED
         elif state == LocalServerRunner.State.STARTING:
-            text = "Starting"
+            text = tr("Starting")
             icon = self.ICON_YELLOW
         elif state == LocalServerRunner.State.STARTED:
-            text = f"Running"
+            text = tr("Running")
             if pid is not None:
-                text += f"\n(PID: {pid})"
+                text += "\n" + tr("(PID: {pid})").format(pid=pid)
             icon = self.ICON_GREEN
         elif state == LocalServerRunner.State.STOPPING:
-            text = "Stopping"
+            text = tr("Stopping")
             icon = self.ICON_YELLOW
         else:
             raise NotImplementedError("Unknown local server state")
@@ -118,7 +119,7 @@ class LocalServerConfigurator(QWidget):
 
     def __init__(self, parent: QWidget, runner: LocalServerRunner) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Local Server")
+        self.setWindowTitle(tr("Local Server"))
         self._logger = logging.getLogger(self.__class__.__name__)
         self._runner = runner
         self._log_line_count = 0
@@ -133,11 +134,11 @@ class LocalServerConfigurator(QWidget):
         self._txt_port = IntValidableLineEdit(hard_validator=QIntValidator(0, 0xFFFF), soft_validator=IpPortValidator())
 
         self._cmb_loglevel = QComboBox(editable=False)
-        self._cmb_loglevel.addItem('Critical', logging.CRITICAL)
-        self._cmb_loglevel.addItem('Error', logging.ERROR)
-        self._cmb_loglevel.addItem('Warning', logging.WARNING)
-        self._cmb_loglevel.addItem('Info', logging.INFO)
-        self._cmb_loglevel.addItem('Debug', logging.DEBUG)
+        self._cmb_loglevel.addItem(tr('Critical'), logging.CRITICAL)
+        self._cmb_loglevel.addItem(tr('Error'), logging.ERROR)
+        self._cmb_loglevel.addItem(tr('Warning'), logging.WARNING)
+        self._cmb_loglevel.addItem(tr('Info'), logging.INFO)
+        self._cmb_loglevel.addItem(tr('Debug'), logging.DEBUG)
         self._cmb_loglevel.setCurrentIndex(self._cmb_loglevel.findData(logging.INFO))
         self._cmb_loglevel.setMaximumSize(self._cmb_loglevel.sizeHint())
 
@@ -147,16 +148,16 @@ class LocalServerConfigurator(QWidget):
         self._feedback_label = FeedbackLabel()
         self._feedback_label.setVisible(False)
 
-        self._btn_start = QPushButton("Start")
-        self._btn_stop = QPushButton("Stop")
-        self._btn_clear_logs = QPushButton("Clear logs")
-        self._btn_save_logs = QPushButton("Save logs")
+        self._btn_start = QPushButton(tr("Start"))
+        self._btn_stop = QPushButton(tr("Stop"))
+        self._btn_clear_logs = QPushButton(tr("Clear logs"))
+        self._btn_save_logs = QPushButton(tr("Save logs"))
         self._log_viewer = LogViewer(self, 100)
 
         left_options_container = QWidget()
         left_options_container_formlayout = QFormLayout(left_options_container)
-        left_options_container_formlayout.addRow("Port", self._txt_port)
-        left_options_container_formlayout.addRow("Log Level", self._cmb_loglevel)
+        left_options_container_formlayout.addRow(tr("Port"), self._txt_port)
+        left_options_container_formlayout.addRow(tr("Log Level"), self._cmb_loglevel)
         left_options_container_formlayout.setContentsMargins(0, 0, 0, 0)
         left_options_container_formlayout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
 
@@ -223,7 +224,7 @@ class LocalServerConfigurator(QWidget):
         self._log_viewer.clear()
 
     def _save_logs(self) -> None:
-        filepath = prompt.get_save_filepath_from_last_save_dir('.log', 'Save server logs')
+        filepath = prompt.get_save_filepath_from_last_save_dir('.log', tr('Save server logs'))
         if filepath is None:
             return
 
@@ -231,14 +232,14 @@ class LocalServerConfigurator(QWidget):
             with open(filepath, 'w') as f:
                 lines = [line + '\n' for line in self._log_viewer.get_lines()]
                 f.writelines(lines)
-                prompt.success_msgbox("Logs saved", f"Logs saved to {filepath.absolute()}")
+                prompt.success_msgbox(tr("Logs saved"), tr("Logs saved to {filepath}").format(filepath=filepath.absolute()))
         except Exception as e:
             tools.log_exception(self._logger, e, "Cannot save logs")
-            prompt.exception_msgbox(e, "Failed to save logs", f"Cannot save logs to file {filepath.absolute()}")
+            prompt.exception_msgbox(e, tr("Failed to save logs"), tr("Cannot save logs to file {filepath}").format(filepath=filepath.absolute()))
 
     def _abnormal_termination_slot(self) -> None:
         """The running thread emits a signal if the subprocess exits without a request for it."""
-        self.display_error("Server exited abnormally")
+        self.display_error(tr("Server exited abnormally"))
 
     def display_error(self, err: str) -> None:
         """Display an error message on the feedback label"""
@@ -275,7 +276,7 @@ class LocalServerConfigurator(QWidget):
         self._txt_port.validate_expect_valid()
 
         if self._runner.get_state() != LocalServerRunner.State.STARTED:
-            self.display_error("Server not started")
+            self.display_error(tr("Server not started"))
         else:
             self.clear_error()
 
@@ -331,8 +332,8 @@ class RemoteServerConfigurator(QWidget):
 
         hlayout = QFormLayout(self)
         hlayout.setAlignment(Qt.AlignmentFlag.AlignRight)
-        hlayout.addRow("Hostname: ", self._hostname_textbox)
-        hlayout.addRow("Port:  ", self._port_textbox)
+        hlayout.addRow(tr("Hostname: "), self._hostname_textbox)
+        hlayout.addRow(tr("Port:  "), self._port_textbox)
         self.set_hostname(self._persistent_data.get_str(self.PersistentDataKeys.HOSTNAME, 'localhost'))
         self.set_port(self._persistent_data.get_int(self.PersistentDataKeys.PORT, DEFAULT_SERVER_PORT))
 
@@ -424,14 +425,14 @@ class ServerConfigDialog(QDialog):
         self._persistent_data = gui_persistent_data.get_namespace(self.__class__.__name__)
         self.setWindowFlags(Qt.WindowType.WindowCloseButtonHint | Qt.WindowType.WindowTitleHint | Qt.WindowType.Dialog)
         self.setModal(True)
-        self.setWindowTitle("Server configuration")
+        self.setWindowTitle(tr("Server configuration"))
         self.setMinimumSize(200, 100)    # Default minimum size is too big for hte remote server case.
         self._apply_callback = apply_callback
-        radio_btn_group = QGroupBox("Server type")
+        radio_btn_group = QGroupBox(tr("Server type"))
         radio_btn_group_hlayout = QHBoxLayout(radio_btn_group)
         radio_btn_group_hlayout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        self._radio_remote_server = QRadioButton("Remote Server", radio_btn_group)
-        self._radio_local_server = QRadioButton("Local Server", radio_btn_group)
+        self._radio_remote_server = QRadioButton(tr("Remote Server"), radio_btn_group)
+        self._radio_local_server = QRadioButton(tr("Local Server"), radio_btn_group)
         radio_btn_group_hlayout.addWidget(self._radio_local_server)
         radio_btn_group_hlayout.addWidget(self._radio_remote_server)
 

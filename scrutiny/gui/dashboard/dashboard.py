@@ -48,6 +48,7 @@ from scrutiny.gui.widgets.scrutiny_qmenu import ScrutinyQMenu
 
 from scrutiny import tools
 from scrutiny.gui.tools import prompt
+from scrutiny.gui.lang.translator import tr
 from scrutiny.gui.tools.opengl import prepare_for_opengl
 from scrutiny.gui.tools.invoker import invoke_later
 from scrutiny.gui.tools.shiboken_ref_keeper import ShibokenRefKeeper
@@ -532,8 +533,8 @@ class Dashboard(QWidget):
         if self._active_file is not None:
             if os.path.isfile(self._active_file):
                 overwrite = prompt.warning_yes_no_question(
-                    title="File already exist",
-                    msg=f"File {self._active_file.name} already exist. Overwrite?"
+                    title=tr("File already exist"),
+                    msg=tr("File {name} already exist. Overwrite?").format(name=self._active_file.name)
                 )
 
                 if overwrite:
@@ -563,15 +564,16 @@ class Dashboard(QWidget):
 
     def open(self, filepath: Path, exceptions: bool = False) -> None:
         if not os.path.isfile(filepath):
-            prompt.error_msgbox("File not found", f"File {filepath} does not exist")
+            prompt.error_msgbox(tr("File not found"), tr("File {filepath} does not exist").format(filepath=filepath))
             if exceptions:
                 raise FileNotFoundError(f"File {filepath} does not exist")
             return
 
         filesize = os.path.getsize(filepath)
         if filesize > self.MAX_FILE_SIZE_TO_LOAD:
-            msg = f"File {filepath} has a size of {filesize} bytes. This is unusual for a dashboard.\n Will not load. (max={self.MAX_FILE_SIZE_TO_LOAD})."
-            prompt.error_msgbox("File too big", msg)
+            msg = tr("File {filepath} has a size of {filesize} bytes. This is unusual for a dashboard.\n Will not load. (max={max_size}).").format(
+                filepath=filepath, filesize=filesize, max_size=self.MAX_FILE_SIZE_TO_LOAD)
+            prompt.error_msgbox(tr("File too big"), msg)
             if exceptions:
                 raise RuntimeError(msg)
             return
@@ -800,7 +802,8 @@ class Dashboard(QWidget):
         must_remove = True
         if component.has_unsaved_changes():
             must_remove = prompt.warning_yes_no_question(
-                f"Tab \"{dock_widget.windowTitle()}\" has unsaved change.\nAre you sure you want to close it?", "Are you sure?")
+                tr("Tab \"{title}\" has unsaved change.\nAre you sure you want to close it?").format(title=dock_widget.windowTitle()),
+                tr("Are you sure?"))
 
         if must_remove:
             self._dock_manager.removeDockWidget(dock_widget)    # Will invoke dockWidgetAboutToBeRemoved -> _destroy_widget()
@@ -815,8 +818,8 @@ class Dashboard(QWidget):
                 json_decoded = json.load(f)
                 serialized_dashboard = dashboard_file_format.SerializableDashboard.from_dict(json_decoded)
         except Exception as e:
-            prompt.exception_msgbox(title="Failed to open dashboard", exception=e,
-                                    message="Failed to parse the dashboard file. JSON is invalid")
+            prompt.exception_msgbox(title=tr("Failed to open dashboard"), exception=e,
+                                    message=tr("Failed to parse the dashboard file. JSON is invalid"))
             tools.log_exception(self._logger, e, "Failed to open")
             if exceptions:
                 raise e

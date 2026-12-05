@@ -21,6 +21,7 @@ from scrutiny.gui.widgets.tooltip_form_layout import TooltipFormLayout
 from scrutiny import tools
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class NumberFormattingConfigDict(TypedDict):
@@ -141,14 +142,14 @@ class NumberFormattingConfigWidget(QWidget):
 
         layout = TooltipFormLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.add_row_tooltip("Eng. notation", self.chk_eng_notation,
-                               tooltip="Convert the value into engineering notation using suffixes such as milli (m), micro (u), kilo (k), etc. Forces a maximum of 3 integer digits")
-        layout.add_row_tooltip("Integers", self.spn_ints,
-                               tooltip="Number of integer digits (left of decimal point)")
-        layout.add_row_tooltip("Decimals", self.spn_decimals,
-                               tooltip="Number of decimal digits (right of decimal point)")
-        layout.add_row_tooltip("Units", self.txt_units,
-                               tooltip="A textual suffix for units")
+        layout.add_row_tooltip(tr("Eng. notation"), self.chk_eng_notation,
+                               tooltip=tr("Convert the value into engineering notation using suffixes such as milli (m), micro (u), kilo (k), etc. Forces a maximum of 3 integer digits"))
+        layout.add_row_tooltip(tr("Integers"), self.spn_ints,
+                               tooltip=tr("Number of integer digits (left of decimal point)"))
+        layout.add_row_tooltip(tr("Decimals"), self.spn_decimals,
+                               tooltip=tr("Number of decimal digits (right of decimal point)"))
+        layout.add_row_tooltip(tr("Units"), self.txt_units,
+                               tooltip=tr("A textual suffix for units"))
 
         def _changed_slot(*args: Any, **kwargs: Any) -> None:
             self._update_ui_state()

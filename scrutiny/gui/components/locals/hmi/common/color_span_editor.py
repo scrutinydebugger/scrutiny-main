@@ -23,6 +23,7 @@ from scrutiny.gui.themes import scrutiny_get_theme
 
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class ColorSpanStateDict(TypedDict):
@@ -134,7 +135,7 @@ class _SpanRow(QWidget):
 
         self._btn_remove = QToolButton()
         self._btn_remove.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX))
-        self._btn_remove.setText("Remove")
+        self._btn_remove.setText(tr("Remove"))
         self._btn_remove.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
         self._btn_remove.clicked.connect(self._signals.remove_requested)
@@ -148,14 +149,14 @@ class _SpanRow(QWidget):
         line1_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         line1_layout.setContentsMargins(0, 0, 0, 0)
         line1_layout.addWidget(self._spn_start)
-        line1_layout.addWidget(QLabel(" to "))
+        line1_layout.addWidget(QLabel(tr(" to ")))
         line1_layout.addWidget(self._spn_stop)
 
         line2 = QWidget()
         line2_layout = QHBoxLayout(line2)
         line2_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         line2_layout.setContentsMargins(0, 0, 0, 0)
-        line2_layout.addWidget(QLabel("Color:"))
+        line2_layout.addWidget(QLabel(tr("Color:")))
         line2_layout.addWidget(self._cmb_color)
         line2_layout.addWidget(self._btn_remove)
         line3 = QFrame()
@@ -232,7 +233,7 @@ class ColorSpanEditor(QWidget):
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
         self._rows_layout.setSpacing(10)
 
-        self._btn_add = QPushButton("Add color")
+        self._btn_add = QPushButton(tr("Add color"))
         self._btn_add.setMaximumWidth(self._btn_add.sizeHint().width())
         self._btn_add.clicked.connect(lambda: self._add_row())
 

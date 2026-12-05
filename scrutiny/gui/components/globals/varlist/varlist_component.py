@@ -32,6 +32,7 @@ from scrutiny.gui.widgets.watchable_tree import (
     BaseWatchableRegistryTreeStandardItem,
     WatchableTreeWidget
 )
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -39,7 +40,7 @@ from scrutiny.tools.typing import *
 class VarlistComponentTreeWidget(WatchableTreeWidget):
     def __init__(self, model: VarListComponentTreeModel, parent: Optional[QWidget] = None) -> None:
         super().__init__(model, parent=parent)
-        self.set_header_labels(['', 'Type', 'Enum'])
+        self.set_header_labels(['', tr('Type'), tr('Enum')])
         self.setDragDropMode(self.DragDropMode.DragOnly)
         self.setDragEnabled(True)
         self.setDefaultDropAction(Qt.DropAction.CopyAction)
@@ -110,9 +111,9 @@ class VarListComponent(ScrutinyGUIBaseGlobalComponent):
         self._search_controls.signals.search_string_updated.connect(self._search_string_updated_slot)
         self._search_controls.signals.search_string_cleared.connect(self._search_string_cleared_slot)
 
-        var_row = self._tree_model.make_folder_row("Var", FQN.make(RegistryNodeType.Variable, '/'), editable=False)
-        alias_row = self._tree_model.make_folder_row("Alias", FQN.make(RegistryNodeType.Alias, '/'), editable=False)
-        rpv_row = self._tree_model.make_folder_row("RPV", FQN.make(RegistryNodeType.RuntimePublishedValue, '/'), editable=False)
+        var_row = self._tree_model.make_folder_row(tr("Var"), FQN.make(RegistryNodeType.Variable, '/'), editable=False)
+        alias_row = self._tree_model.make_folder_row(tr("Alias"), FQN.make(RegistryNodeType.Alias, '/'), editable=False)
+        rpv_row = self._tree_model.make_folder_row(tr("RPV"), FQN.make(RegistryNodeType.RuntimePublishedValue, '/'), editable=False)
 
         self._tree.model().appendRow(var_row)
         self._tree.model().appendRow(alias_row)
@@ -123,8 +124,8 @@ class VarListComponent(ScrutinyGUIBaseGlobalComponent):
         self._rpv_folder = cast(BaseWatchableRegistryTreeStandardItem, rpv_row[0])
 
         self._content_tabs = QTabWidget()
-        self._browse_tab_index = self._content_tabs.addTab(self._tree, "Browse")
-        self._search_tab_index = self._content_tabs.addTab(self._search_result_widget, "Search")
+        self._browse_tab_index = self._content_tabs.addTab(self._tree, tr("Browse"))
+        self._search_tab_index = self._content_tabs.addTab(self._search_result_widget, tr("Search"))
 
         layout.addWidget(self._search_controls)
         layout.addWidget(self._content_tabs)

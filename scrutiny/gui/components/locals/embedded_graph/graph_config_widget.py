@@ -27,6 +27,7 @@ from scrutiny.sdk.datalogging import (TriggerCondition, SamplingRate, FixedFreqS
 from scrutiny.sdk import EmbeddedDataType, DeviceInfo
 from scrutiny.sdk.watchable_handle import WatchableHandle
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 from scrutiny import tools
@@ -49,23 +50,23 @@ class ValidationResult:
 
 
 class HelpStrings:
-    ACQUISITION_NAME = r"A name used to identify the acquisition in the server database"
-    ACQUISITION_TIMEOUT = r"Maximum length of the acquisition in seconds. 0 means no limit"
-    ESTIMATED_DURATION = r"Estimation of the length of the acquisition based on the actual configuration. \n Only available with fixed frequency sampling rates"
-    SAMPLING_RATE = r"The sampling rate used for datalogging. Maps directly to an embedded loop/task"
-    DECIMATION = r"A decimation factor to reduce the effective sampling rate. A factor of N will take 1 sample every N loop iteration"
-    EFFECTIVE_SAMPLING_RATE = r"Effective sampling rate. (Sampling rate divided by decimation factor)"
-    XAXIS_TYPE = r"""The type of X-Axis.
+    ACQUISITION_NAME = tr("A name used to identify the acquisition in the server database")
+    ACQUISITION_TIMEOUT = tr("Maximum length of the acquisition in seconds. 0 means no limit")
+    ESTIMATED_DURATION = tr("Estimation of the length of the acquisition based on the actual configuration. \n Only available with fixed frequency sampling rates")
+    SAMPLING_RATE = tr("The sampling rate used for datalogging. Maps directly to an embedded loop/task")
+    DECIMATION = tr("A decimation factor to reduce the effective sampling rate. A factor of N will take 1 sample every N loop iteration")
+    EFFECTIVE_SAMPLING_RATE = tr("Effective sampling rate. (Sampling rate divided by decimation factor)")
+    XAXIS_TYPE = tr("""The type of X-Axis.
 
 None: X-Axis will be a incremental index from 0 to N
 Ideal Time: A time axis deduced using the effective sampling rate, takes no buffer space
 Measured time: A time axis measured by the device, require space in the datalogging buffer (reduce the duration)
 Signal: An arbitrary watchable will be used, allow making scatter X-Y plots
-"""
-    XAXIS_SIGNAL = r"The watchable element to use as a X-Axis. Must be Dragged & dropped from other widgets"
-    TRIGGER_POSITIION = r"The position of the trigger event in the acquisition buffer. 0% is leftmost, 50% centers the event. 100% puts the trigger event at the far right"
-    HOLD_TIME = r"For how long must the trigger condition evaluates to true to fire the trigger event. Accepts decimal values (resolution 100ns)"
-    TRIGGER_CONDITION = r"""The condition that must evaluate to true in order to fire the trigger event
+""")
+    XAXIS_SIGNAL = tr("The watchable element to use as a X-Axis. Must be Dragged & dropped from other widgets")
+    TRIGGER_POSITIION = tr("The position of the trigger event in the acquisition buffer. 0% is leftmost, 50% centers the event. 100% puts the trigger event at the far right")
+    HOLD_TIME = tr("For how long must the trigger condition evaluates to true to fire the trigger event. Accepts decimal values (resolution 100ns)")
+    TRIGGER_CONDITION = tr("""The condition that must evaluate to true in order to fire the trigger event
 Always True: Evaluates to true at the very first sample. Useful to take an instant graph.
 
 Equal: x1 = x2
@@ -76,10 +77,10 @@ LessThan: x1 < x2
 LessOrEqualThan: x1 <= x2
 ChangeMoreThan: |dx1| > |x2| & sign(dx1)=sign(x2)
 IsWithin: |x1-x2| < |x3|
-"""
-    OPERAND1 = r"Operand x1 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets"
-    OPERAND2 = r"Operand x2 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets"
-    OPERAND3 = r"Operand x3 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets"
+""")
+    OPERAND1 = tr("Operand x1 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets")
+    OPERAND2 = tr("Operand x2 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets")
+    OPERAND3 = tr("Operand x3 for trigger condition. Can be a literal or a watchable dragged & dropped from other widgets")
 
 
 class GraphConfigWidget(QWidget):
@@ -139,10 +140,10 @@ class GraphConfigWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(2, 0, 2, 0)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
-        acquisition_container = QGroupBox("Acquisition")
-        sampling_rate_container = QGroupBox("Sampling rate")
-        xaxis_container = QGroupBox("X-Axis")
-        trigger_container = QGroupBox("Trigger")
+        acquisition_container = QGroupBox(tr("Acquisition"))
+        sampling_rate_container = QGroupBox(tr("Sampling rate"))
+        xaxis_container = QGroupBox(tr("X-Axis"))
+        trigger_container = QGroupBox(tr("Trigger"))
         layout.addWidget(acquisition_container)
         layout.addWidget(sampling_rate_container)
         layout.addWidget(xaxis_container)
@@ -210,20 +211,20 @@ class GraphConfigWidget(QWidget):
         self._txt_acquisition_timeout.set_float_value(0)
         self._txt_hold_time_ms.set_float_value(0)
 
-        self._cmb_trigger_condition.addItem("Always True", TriggerCondition.AlwaysTrue)
-        self._cmb_trigger_condition.addItem("Equal (=)", TriggerCondition.Equal)
-        self._cmb_trigger_condition.addItem("Not Equal (!=)", TriggerCondition.NotEqual)
-        self._cmb_trigger_condition.addItem("Greater Than (>)", TriggerCondition.GreaterThan)
-        self._cmb_trigger_condition.addItem("Greater or Equal (>=)", TriggerCondition.GreaterOrEqualThan)
-        self._cmb_trigger_condition.addItem("Less Than (<)", TriggerCondition.LessThan)
-        self._cmb_trigger_condition.addItem("Less or Equal (<=)", TriggerCondition.LessOrEqualThan)
-        self._cmb_trigger_condition.addItem("Change More Than", TriggerCondition.ChangeMoreThan)
-        self._cmb_trigger_condition.addItem("Is Within", TriggerCondition.IsWithin)
+        self._cmb_trigger_condition.addItem(tr("Always True"), TriggerCondition.AlwaysTrue)
+        self._cmb_trigger_condition.addItem(tr("Equal (=)"), TriggerCondition.Equal)
+        self._cmb_trigger_condition.addItem(tr("Not Equal (!=)"), TriggerCondition.NotEqual)
+        self._cmb_trigger_condition.addItem(tr("Greater Than (>)"), TriggerCondition.GreaterThan)
+        self._cmb_trigger_condition.addItem(tr("Greater or Equal (>=)"), TriggerCondition.GreaterOrEqualThan)
+        self._cmb_trigger_condition.addItem(tr("Less Than (<)"), TriggerCondition.LessThan)
+        self._cmb_trigger_condition.addItem(tr("Less or Equal (<=)"), TriggerCondition.LessOrEqualThan)
+        self._cmb_trigger_condition.addItem(tr("Change More Than"), TriggerCondition.ChangeMoreThan)
+        self._cmb_trigger_condition.addItem(tr("Is Within"), TriggerCondition.IsWithin)
 
-        self._cmb_xaxis_type.addItem("None", XAxisType.Indexed)
-        self._cmb_xaxis_type.addItem("Ideal Time", XAxisType.IdealTime)
-        self._cmb_xaxis_type.addItem("Measured Time", XAxisType.MeasuredTime)
-        self._cmb_xaxis_type.addItem("Signal", XAxisType.Signal)
+        self._cmb_xaxis_type.addItem(tr("None"), XAxisType.Indexed)
+        self._cmb_xaxis_type.addItem(tr("Ideal Time"), XAxisType.IdealTime)
+        self._cmb_xaxis_type.addItem(tr("Measured Time"), XAxisType.MeasuredTime)
+        self._cmb_xaxis_type.addItem(tr("Signal"), XAxisType.Signal)
 
         self._txt_acquisition_timeout.textChanged.connect(self._acquisition_timeout_changed_slot)
         self._cmb_trigger_condition.setCurrentIndex(self._cmb_trigger_condition.findData(TriggerCondition.AlwaysTrue))
@@ -246,23 +247,23 @@ class GraphConfigWidget(QWidget):
             layout.addRow(label, widget)
 
         # Layouts
-        add_row(self._acquisition_layout, "Name", self._txt_acquisition_name, HelpStrings.ACQUISITION_NAME)
-        add_row(self._acquisition_layout, "Timeout (s)", self._txt_acquisition_timeout, HelpStrings.ACQUISITION_TIMEOUT)
-        add_row(self._acquisition_layout, "Duration ", self._lbl_estimated_duration, HelpStrings.ESTIMATED_DURATION)
+        add_row(self._acquisition_layout, tr("Name"), self._txt_acquisition_name, HelpStrings.ACQUISITION_NAME)
+        add_row(self._acquisition_layout, tr("Timeout (s)"), self._txt_acquisition_timeout, HelpStrings.ACQUISITION_TIMEOUT)
+        add_row(self._acquisition_layout, tr("Duration "), self._lbl_estimated_duration, HelpStrings.ESTIMATED_DURATION)
 
-        add_row(self._sampling_rate_layout, "Rate", self._cmb_sampling_rate, HelpStrings.SAMPLING_RATE)
-        add_row(self._sampling_rate_layout, "Decimation", self._spin_decimation, HelpStrings.DECIMATION)
-        add_row(self._sampling_rate_layout, "Effective rate", self._lbl_effective_sampling_rate, HelpStrings.EFFECTIVE_SAMPLING_RATE)
+        add_row(self._sampling_rate_layout, tr("Rate"), self._cmb_sampling_rate, HelpStrings.SAMPLING_RATE)
+        add_row(self._sampling_rate_layout, tr("Decimation"), self._spin_decimation, HelpStrings.DECIMATION)
+        add_row(self._sampling_rate_layout, tr("Effective rate"), self._lbl_effective_sampling_rate, HelpStrings.EFFECTIVE_SAMPLING_RATE)
 
-        add_row(self._xaxis_layout, "X-Axis type", self._cmb_xaxis_type, HelpStrings.XAXIS_TYPE)
-        add_row(self._xaxis_layout, "X watchable", self._txtw_xaxis_signal, HelpStrings.XAXIS_SIGNAL)
+        add_row(self._xaxis_layout, tr("X-Axis type"), self._cmb_xaxis_type, HelpStrings.XAXIS_TYPE)
+        add_row(self._xaxis_layout, tr("X watchable"), self._txtw_xaxis_signal, HelpStrings.XAXIS_SIGNAL)
 
-        add_row(self._trigger_layout, "Position (%)", self._spin_trigger_position, HelpStrings.TRIGGER_POSITIION)
-        add_row(self._trigger_layout, "Hold Time (ms)", self._txt_hold_time_ms, HelpStrings.HOLD_TIME)
-        add_row(self._trigger_layout, "Condition", self._cmb_trigger_condition, HelpStrings.TRIGGER_CONDITION)
-        add_row(self._trigger_layout, "  - Operand 1 (x1)", self._txtw_trigger_operand1, HelpStrings.OPERAND1)
-        add_row(self._trigger_layout, "  - Operand 2 (x2)", self._txtw_trigger_operand2, HelpStrings.OPERAND2)
-        add_row(self._trigger_layout, "  - Operand 3 (x3)", self._txtw_trigger_operand3, HelpStrings.OPERAND3)
+        add_row(self._trigger_layout, tr("Position (%)"), self._spin_trigger_position, HelpStrings.TRIGGER_POSITIION)
+        add_row(self._trigger_layout, tr("Hold Time (ms)"), self._txt_hold_time_ms, HelpStrings.HOLD_TIME)
+        add_row(self._trigger_layout, tr("Condition"), self._cmb_trigger_condition, HelpStrings.TRIGGER_CONDITION)
+        add_row(self._trigger_layout, tr("  - Operand 1 (x1)"), self._txtw_trigger_operand1, HelpStrings.OPERAND1)
+        add_row(self._trigger_layout, tr("  - Operand 2 (x2)"), self._txtw_trigger_operand2, HelpStrings.OPERAND2)
+        add_row(self._trigger_layout, tr("  - Operand 3 (x3)"), self._txtw_trigger_operand3, HelpStrings.OPERAND3)
 
         widget_order = [self._txt_acquisition_name,
                         self._txt_acquisition_timeout,
@@ -418,8 +419,8 @@ class GraphConfigWidget(QWidget):
 
     def update_content(self) -> None:
         """Update the widget based on its content. Show/hide widgets depending on user choice and loaded device capabilities"""
-        effective_sampling_rate_label_txt = "N/A"
-        estimated_duration_label_txt = "N/A"
+        effective_sampling_rate_label_txt = tr("N/A")
+        estimated_duration_label_txt = tr("N/A")
 
         if self._device_info is None:   # No device available
             self._cmb_sampling_rate.clear()
@@ -448,7 +449,7 @@ class GraphConfigWidget(QWidget):
                     if estimation is not None:
                         duration_txt = tools.format_eng_unit(estimation.duration, decimal=1, unit="s")
                         symbol = '~' if not estimation.truncated else '>'
-                        estimated_duration_label_txt = f"{symbol}{duration_txt} ({estimation.nb_samples} samples)"
+                        estimated_duration_label_txt = tr("{symbol}{duration_txt} ({nb_samples} samples)").format(symbol=symbol, duration_txt=duration_txt, nb_samples=estimation.nb_samples)
 
         self._lbl_effective_sampling_rate.setText(effective_sampling_rate_label_txt)
         self._lbl_estimated_duration.setText(estimated_duration_label_txt)
@@ -481,12 +482,12 @@ class GraphConfigWidget(QWidget):
                 for rate in self._device_info.datalogging_capabilities.sampling_rates:
                     rate_name = rate.name.strip()
                     if len(rate_name) == 0:
-                        rate_name = "<no name>"
+                        rate_name = tr("<no name>")
                     if isinstance(rate, FixedFreqSamplingRate):
                         freq_str = tools.format_eng_unit(rate.frequency, 1, "Hz")
-                        rate_name += f" ({freq_str})"
+                        rate_name += tr(" ({freq_str})").format(freq_str=freq_str)
                     elif isinstance(rate, VariableFreqSamplingRate):
-                        rate_name += f" (Variable)"
+                        rate_name += tr(" (Variable)")
                     else:
                         raise NotImplementedError("Unsupported sampling rate type")
 
@@ -501,17 +502,17 @@ class GraphConfigWidget(QWidget):
         current_sampling_rate = self._cmb_sampling_rate.currentData()
         if current_sampling_rate is None:
             output.valid = False
-            output.error = "Invalid sampling rate"
+            output.error = tr("Invalid sampling rate")
             return output
 
         acquisition_name = self._txt_acquisition_name.text().strip()
         if len(acquisition_name) == 0:
-            acquisition_name = "<unnamed>"
+            acquisition_name = tr("<unnamed>")
 
         acquisition_timeout_sec = self.get_acquisition_timeout_sec()
         if acquisition_timeout_sec is None:
             output.valid = False
-            output.error = "Invalid timeout"
+            output.error = tr("Invalid timeout")
             return output
 
         config = DataloggingConfig(
@@ -524,7 +525,7 @@ class GraphConfigWidget(QWidget):
         trigger_condition = cast(Optional[TriggerCondition], self._cmb_trigger_condition.currentData())
         if trigger_condition is None:
             output.valid = False
-            output.error = "Invalid trigger condition"
+            output.error = tr("Invalid trigger condition")
             return output
 
         nb_operand = trigger_condition.required_operands()
@@ -551,18 +552,18 @@ class GraphConfigWidget(QWidget):
                     operands.append(value)
                 except Exception:
                     output.valid = False
-                    output.error = f"Invalid trigger condition operand #{i + 1}"
+                    output.error = tr("Invalid trigger condition operand #{num}").format(num=i + 1)
                     return output
 
             elif txtw_operand.is_watchable_mode():
                 fqn_and_name = txtw_operand.get_watchable()
                 if fqn_and_name is None:
                     output.valid = False
-                    output.error = f"Invalid trigger condition operand #{i + 1}"
+                    output.error = tr("Invalid trigger condition operand #{num}").format(num=i + 1)
                     return output
 
                 if not self._watchable_registry.is_watchable_fully_available_fqn(fqn_and_name.fqn):
-                    output.error = f"Watchable in trigger condition operand #{i + 1} is not available"
+                    output.error = tr("Watchable in trigger condition operand #{num} is not available").format(num=i + 1)
                     output.valid = False
                     return output
 
@@ -576,7 +577,7 @@ class GraphConfigWidget(QWidget):
         hold_time_sec = self.get_hold_time_sec()
         if hold_time_sec is None:
             output.valid = False
-            output.error = "Invalid hold time"
+            output.error = tr("Invalid hold time")
             return output
 
         trigger_position_pu = min(max((self.get_trigger_position()) / 100, 0), 1)
@@ -593,21 +594,21 @@ class GraphConfigWidget(QWidget):
             fqn_and_name = self._txtw_xaxis_signal.get_watchable()
             if fqn_and_name is None:
                 output.valid = False
-                output.error = "Invalid X-Axis signal"
+                output.error = tr("Invalid X-Axis signal")
                 return output
 
             if not self._watchable_registry.is_watchable_fully_available_fqn(fqn_and_name.fqn):
                 output.valid = False
-                output.error = "X-Axis signal is not available"
+                output.error = tr("X-Axis signal is not available")
                 return output
 
             config.configure_xaxis(xaxis_type, signal=FQN.parse(fqn_and_name.fqn).path, name=fqn_and_name.name)
         elif xaxis_type == XAxisType.Indexed:
-            config.configure_xaxis(xaxis_type, name="X-Axis")
+            config.configure_xaxis(xaxis_type, name=tr("X-Axis"))
         elif xaxis_type == XAxisType.IdealTime:
-            config.configure_xaxis(xaxis_type, name="Time (ideal) [s]")
+            config.configure_xaxis(xaxis_type, name=tr("Time (ideal) [s]"))
         elif xaxis_type == XAxisType.MeasuredTime:
-            config.configure_xaxis(xaxis_type, name="Time (measured) [s]")
+            config.configure_xaxis(xaxis_type, name=tr("Time (measured) [s]"))
         else:
             raise NotImplementedError("Unsupported X-Axis type")
 

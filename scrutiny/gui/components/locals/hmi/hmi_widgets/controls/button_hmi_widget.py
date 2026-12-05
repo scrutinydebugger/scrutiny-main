@@ -25,6 +25,7 @@ from scrutiny.gui.components.locals.hmi.common.text import set_font_size_to_fit_
 from scrutiny.gui.components.locals.hmi.hmi_theme import HMITheme
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class _Dims:
@@ -62,9 +63,9 @@ class ButtonHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('val', 'Value',
+        self.declare_value_slot('val', tr('Value'),
                                 allow_writable_only=True,
-                                tooltip="The value controlled by the button")
+                                tooltip=tr("The value controlled by the button"))
         self._is_pressed = False
         self._text_pen = QPen()
         self._text_pen.setColor(HMITheme.Color.text())
@@ -77,32 +78,32 @@ class ButtonHMIWidget(BaseHMIWidget):
         self._txt_label_active = QLineEdit()
         self._txt_label_inactive = QLineEdit()
 
-        self._cmb_button_type.addItem("Momentary", ButtonType.MOMENTARY)
-        self._cmb_button_type.addItem("Toggle", ButtonType.TOGGLE)
+        self._cmb_button_type.addItem(tr("Momentary"), ButtonType.MOMENTARY)
+        self._cmb_button_type.addItem(tr("Toggle"), ButtonType.TOGGLE)
 
         config_layout = QVBoxLayout(self._config_widget)
         config_layout.setContentsMargins(0, 0, 0, 0)
-        gb_config = QGroupBox("Configuration")
+        gb_config = QGroupBox(tr("Configuration"))
         gb_config_layout = TooltipFormLayout(gb_config)
-        gb_config_layout.add_row_tooltip("Type", self._cmb_button_type, "Type of button, defines its behavior")
+        gb_config_layout.add_row_tooltip(tr("Type"), self._cmb_button_type, tr("Type of button, defines its behavior"))
 
-        gb_active = QGroupBox("Active")
+        gb_active = QGroupBox(tr("Active"))
         gb_active_layout = TooltipFormLayout(gb_active)
-        gb_active_layout.add_row_tooltip("Label", self._txt_label_active, "Button label when the input value is true")
-        gb_active_layout.add_row_tooltip("Color", self._cmb_color_active, "Button color when the input value is true")
-        gb_inactive = QGroupBox("Inactive")
+        gb_active_layout.add_row_tooltip(tr("Label"), self._txt_label_active, tr("Button label when the input value is true"))
+        gb_active_layout.add_row_tooltip(tr("Color"), self._cmb_color_active, tr("Button color when the input value is true"))
+        gb_inactive = QGroupBox(tr("Inactive"))
         gb_inactive_layout = TooltipFormLayout(gb_inactive)
-        gb_inactive_layout.add_row_tooltip("Label", self._txt_label_inactive, "Button label when the input value is false")
-        gb_inactive_layout.add_row_tooltip("Color", self._cmb_color_inactive, "Button color when the input value is false")
+        gb_inactive_layout.add_row_tooltip(tr("Label"), self._txt_label_inactive, tr("Button label when the input value is false"))
+        gb_inactive_layout.add_row_tooltip(tr("Color"), self._cmb_color_inactive, tr("Button color when the input value is false"))
 
         config_layout.addWidget(gb_config)
         config_layout.addWidget(gb_active)
         config_layout.addWidget(gb_inactive)
 
         self._cmb_button_type.setCurrentIndex(self._cmb_button_type.findData(ButtonType.MOMENTARY))
-        self._txt_label_active.setText("ON")
+        self._txt_label_active.setText(tr("ON"))
         self._cmb_color_active.setCurrentIndex(self._cmb_color_active.findData(HMIColor.GOOD))
-        self._txt_label_inactive.setText("OFF")
+        self._txt_label_inactive.setText(tr("OFF"))
         self._cmb_color_inactive.setCurrentIndex(self._cmb_color_inactive.findData(HMIColor.INACTIVE))
 
         self._cmb_button_type.currentIndexChanged.connect(self._config_changed_slot)

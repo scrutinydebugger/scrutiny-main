@@ -14,6 +14,7 @@ from PySide6.QtCore import Qt, QRectF, QRect
 from scrutiny.tools.profiling import VariableRateExponentialAverager
 from scrutiny.tools.typing import *
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 
 
 class GraphStatistics:
@@ -40,15 +41,15 @@ class GraphStatistics:
             self._compute_geometry()
 
         def _make_text(self) -> None:
-            refresh_rate_str = "N/A"
+            refresh_rate_str = tr("N/A")
             if self._stats.repaint_rate.is_enabled():
                 refresh_rate_str = "%0.1f/sec" % self._stats.repaint_rate.get_value()
-            opengl_enabled_str = "Enabled" if self._stats.opengl else "Disabled"
+            opengl_enabled_str = tr("Enabled") if self._stats.opengl else tr("Disabled")
             lines = [
-                "Decimation: %0.1fx" % self._stats.decimation_factor,
-                "Visible points: %d/%d" % (self._stats.visible_points, self._stats.total_points),
-                "OpenGL: %s" % opengl_enabled_str,
-                "Refresh rate: %s" % refresh_rate_str
+                tr("Decimation: {val}").format(val="%0.1fx" % self._stats.decimation_factor),
+                tr("Visible points: {visible}/{total}").format(visible=self._stats.visible_points, total=self._stats.total_points),
+                tr("OpenGL: {status}").format(status=opengl_enabled_str),
+                tr("Refresh rate: {rate}").format(rate=refresh_rate_str)
             ]
             self._text = '\n'.join(lines)
 

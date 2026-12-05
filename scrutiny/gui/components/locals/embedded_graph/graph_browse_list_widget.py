@@ -24,6 +24,7 @@ from scrutiny.gui.widgets.scrutiny_qmenu import ScrutinyQMenu
 from scrutiny.gui import assets
 from scrutiny.gui.themes import scrutiny_get_theme
 
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 from scrutiny.tools import get_default_val
 from scrutiny.gui.tools.invoker import invoke_later
@@ -45,11 +46,11 @@ class AcquisitionStorageEntryTreeModel(BaseTreeModel):
         super().__init__(parent=parent)
         self.setColumnCount(5)
         self.setHorizontalHeaderLabels([
-            "Date",
-            "Name",
-            "Project",
-            "Version",
-            "Firmware ID",
+            tr("Date"),
+            tr("Name"),
+            tr("Project"),
+            tr("Version"),
+            tr("Firmware ID"),
         ])
 
     @classmethod
@@ -144,9 +145,9 @@ class AcquisitionStorageEntryTreeView(BaseTreeView):
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         context_menu = ScrutinyQMenu()
-        action_display = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), "Display")
-        action_delete = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), "Delete")
-        action_rename = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.TextEdit), "Rename")
+        action_display = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Eye), tr("Display"))
+        action_delete = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.RedX), tr("Delete"))
+        action_rename = context_menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.TextEdit), tr("Rename"))
 
         selected_indexes = self.selectedIndexes()
         selected_indexes_first_col = [index for index in selected_indexes if index.column() == 0]

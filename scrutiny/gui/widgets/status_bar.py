@@ -25,6 +25,7 @@ from scrutiny.gui.dialogs.device_info_dialog import DeviceInfoDialog
 from scrutiny.gui.dialogs.sfd_content_dialog import SFDContentDialog
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import tr
 from scrutiny.sdk import ServerState, DeviceCommState, SFDInfo, DataloggingInfo, DataloggingState, DeviceLinkType, BaseLinkConfig
 from scrutiny import sdk
 from scrutiny.sdk.client import ScrutinyClient
@@ -246,16 +247,16 @@ class StatusBar(QStatusBar):
         msg_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self._server_status_label_menu = QMenu()
-        self._server_configure_action = self._server_status_label_menu.addAction("Configure")
-        self._server_connect_action = self._server_status_label_menu.addAction("Connect")
-        self._server_disconnect_action = self._server_status_label_menu.addAction("Disconnect")
+        self._server_configure_action = self._server_status_label_menu.addAction(tr("Configure"))
+        self._server_connect_action = self._server_status_label_menu.addAction(tr("Connect"))
+        self._server_disconnect_action = self._server_status_label_menu.addAction(tr("Disconnect"))
         self._server_status_label.add_menu(self._server_status_label_menu)
         self._server_configure_action.triggered.connect(self._server_configure_func)
         self._server_connect_action.triggered.connect(self._server_connect_func)
         self._server_disconnect_action.triggered.connect(self._server_disconnect_func)
 
         self._device_status_label_menu = QMenu()
-        self._device_details_action = self._device_status_label_menu.addAction("Details")
+        self._device_details_action = self._device_status_label_menu.addAction(tr("Details"))
         self._device_status_label.add_menu(self._device_status_label_menu)
         self._device_details_action.triggered.connect(self._device_details_func)
 
@@ -407,65 +408,64 @@ class StatusBar(QStatusBar):
             self._device_config_dialog.change_success_callback()
             self._device_config_dialog.set_config(summary.link_type, summary.link_config, summary.demo_mode)
         else:
-            self._device_config_dialog.change_fail_callback(f"Failed:\n {error}")
+            self._device_config_dialog.change_fail_callback(tr("Failed:\n {error}").format(error=error))
         self.update_content()
 
     def set_server_label_value(self, value: ServerLabelValue) -> None:
         """Change the server status label"""
-        prefix = 'Server:'
         if value == ServerLabelValue.Disconnected:
             self._server_status_label.set_color(StatusBarLabel.Color.RED)
-            self._server_status_label.set_text(f"{prefix} Disconnected")
+            self._server_status_label.set_text(tr("Server: Disconnected"))
         elif value == ServerLabelValue.Disconnecting:
             self._server_status_label.set_color(StatusBarLabel.Color.YELLOW)
-            self._server_status_label.set_text(f"{prefix} Stopping")
+            self._server_status_label.set_text(tr("Server: Stopping"))
         elif value == ServerLabelValue.Waiting:
             self._server_status_label.set_color(StatusBarLabel.Color.YELLOW)
-            self._server_status_label.set_text(f"{prefix} Trying")
+            self._server_status_label.set_text(tr("Server: Trying"))
         elif value == ServerLabelValue.Connected:
             self._server_status_label.set_color(StatusBarLabel.Color.GREEN)
-            self._server_status_label.set_text(f"{prefix} Connected")
+            self._server_status_label.set_text(tr("Server: Connected"))
         else:
             raise NotImplementedError(f"Unsupported label value {value}")
 
     def set_device_label(self, value: DeviceCommState) -> None:
         """Change the device label status"""
-        prefix = 'Device:'
         if value == DeviceCommState.NA:
             self._device_status_label.set_color(StatusBarLabel.Color.RED)
-            self._device_status_label.set_text(f"{prefix} N/A")
+            self._device_status_label.set_text(tr("Device: N/A"))
         elif value == DeviceCommState.ConnectedReady:
             self._device_status_label.set_color(StatusBarLabel.Color.GREEN)
-            self._device_status_label.set_text(f"{prefix} Connected")
+            self._device_status_label.set_text(tr("Device: Connected"))
         elif value == DeviceCommState.Connecting:
             self._device_status_label.set_color(StatusBarLabel.Color.YELLOW)
-            self._device_status_label.set_text(f"{prefix} Connecting")
+            self._device_status_label.set_text(tr("Device: Connecting"))
         elif value == DeviceCommState.Disconnected:
             self._device_status_label.set_color(StatusBarLabel.Color.RED)
-            self._device_status_label.set_text(f"{prefix} Disconnected")
+            self._device_status_label.set_text(tr("Device: Disconnected"))
         else:
             raise NotImplementedError(f"Unsupported device comm state value {value}")
 
     def set_device_comm_link_label(self, link_type: DeviceLinkType, operational: bool, config: Optional[BaseLinkConfig], demo_mode: bool) -> None:
         """Set the device link label with the actually loaded link on the server side"""
-        prefix = "Link:"
         if demo_mode:
-            self._device_comm_link_label.set_text(f"{prefix} Demo")
+            self._device_comm_link_label.set_text(tr("Link: Demo"))
         elif link_type == DeviceLinkType.NONE:
-            self._device_comm_link_label.set_text(f"{prefix} None")
+            self._device_comm_link_label.set_text(tr("Link: None"))
         elif link_type == DeviceLinkType.TCP:
             config = cast(sdk.TCPLinkConfig, config)
-            self._device_comm_link_label.set_text(f"{prefix} TCP {config.host}:{config.port}")
+            self._device_comm_link_label.set_text(tr("Link: TCP {host}:{port}").format(host=config.host, port=config.port))
         elif link_type == DeviceLinkType.UDP:
             config = cast(sdk.UDPLinkConfig, config)
-            self._device_comm_link_label.set_text(f"{prefix} UDP {config.host}:{config.port}")
+            self._device_comm_link_label.set_text(tr("Link: UDP {host}:{port}").format(host=config.host, port=config.port))
         elif link_type == DeviceLinkType.Serial:
             config = cast(sdk.SerialLinkConfig, config)
             line = f"{config.port}@{config.baudrate} [D:{config.databits.get_numerical()} S:{config.stopbits.get_numerical()} P:{config.parity.get_displayable_name()}]"
-            self._device_comm_link_label.set_text(f"{prefix} Serial {line}")
+            self._device_comm_link_label.set_text(tr("Link: Serial {line}").format(line=line))
         elif link_type == DeviceLinkType.RTT:
             config = cast(sdk.RTTLinkConfig, config)
-            self._device_comm_link_label.set_text(f"{prefix} RTT {config.jlink_interface.name} ({config.target_device}) #{config.buffer_index}")
+            self._device_comm_link_label.set_text(
+                tr("Link: RTT {interface} ({target_device}) #{buffer_index}").format(
+                    interface=config.jlink_interface.name, target_device=config.target_device, buffer_index=config.buffer_index))
         elif link_type == DeviceLinkType.CAN:
             config = cast(sdk.CANLinkConfig, config)
             if config.extended_id:
@@ -477,17 +477,18 @@ class StatusBar(QStatusBar):
 
             can_type = 'FD' if config.fd else '2.0'
             id_size = '29b' if config.extended_id else '11b'
-            bitrate = 'N/A'
+            bitrate = tr("N/A")
             if isinstance(config.interface_config, sdk.CANLinkConfig.VectorConfig):
                 bitrate = '%.2f' % (config.interface_config.bitrate / 1000)
                 bitrate = bitrate.rstrip('0').rstrip('.')
                 bitrate += 'kbps'
 
-            txt = f"{prefix} CAN {can_type} {id_size} | {config.interface.name} @{bitrate} | Tx:{txid} Rx:{rxid}"
+            txt = tr("Link: CAN {can_type} {id_size} | {interface} @{bitrate} | Tx:{txid} Rx:{rxid}").format(
+                can_type=can_type, id_size=id_size, interface=config.interface.name, bitrate=bitrate, txid=txid, rxid=rxid)
             self._device_comm_link_label.set_text(txt)
         elif link_type == DeviceLinkType._Dummy:
             # Should not happen. Dummy is used only for demo mode, which has a different code path
-            self._device_comm_link_label.set_text(f"{prefix} Internal queue")
+            self._device_comm_link_label.set_text(tr("Link: Internal queue"))
         else:
             raise NotImplementedError("Unsupported device link type")
 
@@ -495,41 +496,40 @@ class StatusBar(QStatusBar):
 
     def set_sfd_label(self, value: Optional[SFDInfo]) -> None:
         """Change the loaded SFD label"""
-        prefix = 'SFD:'
         if value is None:
-            self._sfd_status_label.set_text(f'{prefix} None ')
-            self._sfd_status_label.setToolTip("No Scrutiny Firmware Description file loaded")
+            self._sfd_status_label.set_text(tr("SFD: None"))
+            self._sfd_status_label.setToolTip(tr("No Scrutiny Firmware Description file loaded"))
         else:
-            project_name = "Unnamed project"
+            project_name = tr("Unnamed project")
             if value.metadata is not None:
                 if value.metadata.project_name is not None:
                     project_name = value.metadata.project_name
                     if value.metadata.version is not None:
                         project_name += ' V' + value.metadata.version
 
-            self._sfd_status_label.set_text(f'{prefix} {project_name}')
-            self._sfd_status_label.setToolTip(f"Firmware ID: {value.firmware_id}")
+            self._sfd_status_label.set_text(tr("SFD: {project_name}").format(project_name=project_name))
+            self._sfd_status_label.setToolTip(tr("Firmware ID: {firmware_id}").format(firmware_id=value.firmware_id))
 
     def set_datalogging_label(self, value: DataloggingInfo) -> None:
         """Change the datalogger state label"""
-        prefix = "Datalogger:"
         completion_str = ""
         if value.completion_ratio is not None:
             ratio = round(value.completion_ratio * 100)
             completion_str = f" {ratio}%"
         state_str = {
-            DataloggingState.NA: "N/A",
-            DataloggingState.Standby: "Standby",
-            DataloggingState.WaitForTrigger: "Wait For Trigger",
-            DataloggingState.Acquiring: "Acquiring",
-            DataloggingState.Downloading: "Downloading",
-            DataloggingState.Error: "Error",
+            DataloggingState.NA: tr("N/A"),
+            DataloggingState.Standby: tr("Standby"),
+            DataloggingState.WaitForTrigger: tr("Wait For Trigger"),
+            DataloggingState.Acquiring: tr("Acquiring"),
+            DataloggingState.Downloading: tr("Downloading"),
+            DataloggingState.Error: tr("Error"),
         }
 
         if value.state not in state_str:
             raise NotImplementedError(f"Unsupported datalogger state {value.state}")
 
-        self._datalogger_status_label.set_text(f"{prefix} {state_str[value.state]}{completion_str}")
+        self._datalogger_status_label.set_text(tr("Datalogger: {state}{completion}").format(
+            state=state_str[value.state], completion=completion_str))
 
     def emulate_connect_click(self) -> None:
         """Programmatically cause a click on the server Connect menu."""

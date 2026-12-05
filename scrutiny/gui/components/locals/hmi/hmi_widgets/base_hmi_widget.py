@@ -37,6 +37,7 @@ from scrutiny.tools.global_counters import global_i64_counter
 from scrutiny.tools.typing import *
 from scrutiny.tools import validation
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 T = TypeVar('T')
 
@@ -371,7 +372,7 @@ class BaseHMIWidget(QGraphicsItem):
 
     @classmethod
     def get_display_name(cls) -> str:
-        return cls._read_class_prop('_DISPLAY_NAME', str)
+        return tr(cls._read_class_prop('_DISPLAY_NAME', str))
 
     @classmethod
     def get_icon_as_pixmap(cls) -> QPixmap:

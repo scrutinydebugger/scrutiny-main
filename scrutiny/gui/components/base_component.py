@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QWidget
 from PySide6.QtGui import QIcon
 
 from scrutiny.gui.component_app_interface import AbstractComponentAppInterface
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 if TYPE_CHECKING:   # Prevent circular dependency
@@ -67,7 +68,7 @@ class ScrutinyGUIBaseComponent(QWidget):
     def get_name(cls) -> str:
         if not hasattr(cls, '_NAME'):
             raise RuntimeError(f"Class {cls.__name__} require the _NAME to be set")
-        return cast(str, getattr(cls, '_NAME'))
+        return tr(cast(str, getattr(cls, '_NAME')))
 
     @classmethod
     def get_type_id(cls) -> str:
