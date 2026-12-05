@@ -77,7 +77,7 @@ class Translator:
         translated = self._lang_mapping.get(s, None)
         if translated is None:
             if self._logger.isEnabledFor(logging.DEBUG):
-                self._logger.debug(f"Missing translation for key='{s}' in language '{self._current_lang.value}'")
+                self._logger.warning(f"Missing translation for key='{s}' in language '{self._current_lang.value}'")
             return s
         return translated
 

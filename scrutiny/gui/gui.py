@@ -180,7 +180,7 @@ class ScrutinyQtGUI:
         from scrutiny.gui.lang.translator import set_lang
         set_lang(self.settings.lang)
 
-        app = make_qt_app(args)
+        app = make_qt_app(args, lang=self.settings.lang)
         app.setDesktopFileName("scrutiny.gui")
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)  # Mac OS doesn't display the icon by default.
 

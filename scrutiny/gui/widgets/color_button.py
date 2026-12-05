@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtCore import QSize, Qt, Signal, QObject
 
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 
@@ -41,7 +42,7 @@ class ColorButton(QWidget):
         return self._signals
 
     def _open_color_dialog(self) -> None:
-        new_color = QColorDialog.getColor(self._color, self, "Select Color")
+        new_color = QColorDialog.getColor(self._color, self, tr("Select Color"))
         if new_color.isValid():
             self.set_color(new_color)
 
