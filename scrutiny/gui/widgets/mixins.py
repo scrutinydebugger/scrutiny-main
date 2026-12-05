@@ -13,6 +13,7 @@ from PySide6.QtGui import QAction
 
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -21,6 +22,6 @@ def qmenu_add_copy_path_action(menu: QMenu, paths: Iterable[str]) -> QAction:
     def _action_slot() -> None:
         QApplication.clipboard().setText('\n'.join(paths))
 
-    action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Copy), "Copy path")
+    action = menu.addAction(scrutiny_get_theme().load_tiny_icon(assets.Icons.Copy), tr("Copy path"))
     action.triggered.connect(_action_slot)
     return action
