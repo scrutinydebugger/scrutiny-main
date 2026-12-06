@@ -9,9 +9,11 @@
 
 __all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
 
-import locale
 import logging
 import importlib
+import os
+import re
+import sys
 from dataclasses import dataclass
 
 from scrutiny.tools.typing import *
@@ -23,9 +25,11 @@ DEFAULT_LANG = LangCode.English
 
 # Locales that need a full match (language + region) because multiple LangCode entries share the same language prefix
 _FULL_LOCALE_MAP: Dict[str, LangCode] = {
-    'zh_CN': LangCode.ChineseSimplified,
-    'zh_TW': LangCode.ChineseTraditional,
-    'pt_BR': LangCode.PortugueseBrazil,
+    'zh_cn': LangCode.ChineseSimplified,
+    'zh_tw': LangCode.ChineseTraditional,
+    'zh_hans': LangCode.ChineseSimplified,   # macOS BCP 47 script subtag
+    'zh_hant': LangCode.ChineseTraditional,  # macOS BCP 47 script subtag
+    'pt_br': LangCode.PortugueseBrazil,
 }
 
 # Locales that can be matched by the 2-letter language prefix alone
@@ -129,20 +133,41 @@ class Translator:
 
     @staticmethod
     def get_system_lang() -> Optional[LangCode]:
+        system_lang_str: Optional[str] = None
         try:
-            system_locale = locale.getdefaultlocale()[0]
+            if sys.platform == 'win32':
+                import ctypes
+                import locale
+                lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+                system_lang_str = locale.windows_locale.get(lcid)
+            elif sys.platform == 'darwin':
+                import subprocess
+                result = subprocess.run(['defaults', 'read', '-g', 'AppleLanguages'], capture_output=True, text=True)
+                if result.returncode == 0:
+                    match = re.search(r'[a-zA-Z]{2,}(?:[-_][a-zA-Z]+)*', result.stdout)
+                    if match:
+                        system_lang_str = match.group(0)
+            else:
+                # GNU gettext resolution order for UI language
+                for var in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+                    val = os.environ.get(var, '')
+                    if var == 'LANGUAGE':
+                        val = val.split(':')[0]
+                    if val:
+                        system_lang_str = val.split('.')[0]
+                        break
         except Exception:
+            pass
+
+        if system_lang_str is None:
             return None
 
-        if system_locale is None:
-            return None
-
-        system_locale = system_locale.replace('-', '_')
-        lang_code = _FULL_LOCALE_MAP.get(system_locale)
+        system_lang_str = system_lang_str.replace('-', '_').lower()
+        lang_code = _FULL_LOCALE_MAP.get(system_lang_str)
         if lang_code is not None:
             return lang_code
 
-        prefix = system_locale[:2]
+        prefix = system_lang_str[:2]
         return _PREFIX_MAP.get(prefix)
 
 
