@@ -140,6 +140,8 @@ class MainWindow(QMainWindow):
                 self._local_server_runner.start(port)
             invoke_later(start_local_server)
 
+        invoke_later(self._menu_bar.warm_up_menus, 500)  # Prevents lag when clicking the language menu
+
         if app_settings().auto_connect:
             invoke_later(self.start_server_manager)
 

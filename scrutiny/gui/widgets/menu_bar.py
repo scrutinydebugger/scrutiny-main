@@ -88,11 +88,16 @@ class MenuBar(QMenuBar):
         self._action_user_guide.triggered.connect(self._signals.info_user_guide_click)
 
         active_lang = global_translator.get_language()
-        language_menu = self.addMenu(f"{tr('Language')} ({active_lang.value})")
+        self._language_menu = self.addMenu(f"{tr('Language')} ({active_lang.value})")
         for lang_code, language in Translator.AVAILABLE_LANGUAGES.items():
             flag_icon = scrutiny_get_theme().load_tiny_icon(assets.Icons.get_flag_icon(lang_code))
-            action = language_menu.addAction(flag_icon, f"{language.name} ({lang_code.value})")
+            action = self._language_menu.addAction(flag_icon, f"{language.name} ({lang_code.value})")
             action.triggered.connect(functools.partial(self._language_action_triggered, lang_code.value))
+
+    def warm_up_menus(self) -> None:
+        """Force Qt to prepare menu rendering so the first real click is instant"""
+        self._language_menu.show()
+        self._language_menu.hide()
 
     def _language_action_triggered(self, lang_code_value: str) -> None:
         self._signals.language_selected.emit(lang_code_value)
