@@ -8,7 +8,7 @@
 
 import enum
 
-from PySide6.QtGui import QMouseEvent, QDrag
+from PySide6.QtGui import QMouseEvent, QDrag, QFontMetrics
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGroupBox, QHBoxLayout
 from PySide6.QtCore import Qt, QSize
 
@@ -18,6 +18,7 @@ from scrutiny.gui.core.scrutiny_drag_data import ScrutinyDragData
 from scrutiny.gui.components.locals.hmi.hmi_widgets.base_hmi_widget import BaseHMIWidget
 
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 # Autoload every sub modules of the library so they can be imported by reflection
 from scrutiny.gui.components.locals.hmi.hmi_widgets.graphics.circle_hmi_widget import CircleHMIWidget
@@ -57,10 +58,13 @@ class HMILibraryEntryWidget(ScrutinyHoverableWidget):
         self._icon_label.setPixmap(pixmap.scaled(QSize(self.ICON_SIZE, self.ICON_SIZE), Qt.AspectRatioMode.KeepAspectRatio))
         self._icon_label.setMinimumHeight(self.ICON_SIZE)
         self._icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._text_label = QLabel(hmi_widget.get_display_name())
+        display_name = hmi_widget.get_display_name()
+        self._text_label = QLabel(display_name)
         self._text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._text_label.setMaximumWidth(self.ICON_SIZE)
         self._text_label.setWordWrap(True)
+        fm = QFontMetrics(self._text_label.font())
+        longest_word = max((fm.horizontalAdvance(w) for w in display_name.split()), default=0)
+        self._text_label.setMaximumWidth(max(self.ICON_SIZE, longest_word))
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignCenter)
@@ -134,13 +138,13 @@ class HMILibrary(QWidget):
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Control, "Control", [
+            HMILibraryCategoryWidget(LibraryCategory.Control, tr("Control"), [
                 ButtonHMIWidget,
                 SliderHMIWidget
             ])
         )
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Display, "Display", [
+            HMILibraryCategoryWidget(LibraryCategory.Display, tr("Display"), [
                 NumericalDisplayHMIWidget,
                 ColorIndicatorHMIWidget,
                 RadialGaugeHMIWidget,
@@ -149,7 +153,7 @@ class HMILibrary(QWidget):
         )
 
         layout.addWidget(
-            HMILibraryCategoryWidget(LibraryCategory.Graphic, "Graphic", [
+            HMILibraryCategoryWidget(LibraryCategory.Graphic, tr("Graphic"), [
                 CircleHMIWidget,
                 RectangleHMIWidget,
                 LineHMIWidget,

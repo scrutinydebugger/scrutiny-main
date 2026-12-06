@@ -23,6 +23,7 @@ from scrutiny.gui.components.locals.hmi.common.numerical_text_display import (
 from scrutiny.gui.widgets.validable_line_edit import FloatValidableLineEdit
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class _Dims:
@@ -150,11 +151,11 @@ class SliderHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('val', 'Value',
+        self.declare_value_slot('val', tr('Value'),
                                 allow_writable_only=True,
                                 require_redraw=False,
                                 value_update_callback=self._value_update_callback,
-                                tooltip="The value written by the slider")
+                                tooltip=tr("The value written by the slider"))
         self._slide_zone_rect = None
         self._dragging_val = None
         self._write_val_in_progress = None
@@ -162,8 +163,8 @@ class SliderHMIWidget(BaseHMIWidget):
         self._cursor.set_enabled(False)
 
         self._cmb_orientation = QComboBox()
-        self._cmb_orientation.addItem("Horizontal", Qt.Orientation.Horizontal)
-        self._cmb_orientation.addItem("Vertical", Qt.Orientation.Vertical)
+        self._cmb_orientation.addItem(tr("Horizontal"), Qt.Orientation.Horizontal)
+        self._cmb_orientation.addItem(tr("Vertical"), Qt.Orientation.Vertical)
         self._cmb_orientation.setCurrentIndex(self._cmb_orientation.findData(Qt.Orientation.Horizontal))
 
         self._txt_min_val = FloatValidableLineEdit(hard_validator=QDoubleValidator())
@@ -192,22 +193,22 @@ class SliderHMIWidget(BaseHMIWidget):
         self._label_format_config_widget.apply_config(NumberFormattingConfig(decimals=1, eng_notation=True))
 
         self._config_widget = QWidget()
-        gb_config = QGroupBox("Configuration")
-        gb_label = QGroupBox("Labels")
+        gb_config = QGroupBox(tr("Configuration"))
+        gb_label = QGroupBox(tr("Labels"))
         layout = QVBoxLayout(self._config_widget)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(gb_config)
         layout.addWidget(gb_label)
 
         gb_config_layout = TooltipFormLayout(gb_config)
-        gb_config_layout.add_row_tooltip("Orientation", self._cmb_orientation, "Orientation of the slider")
-        gb_config_layout.add_row_tooltip("Minimum", self._txt_min_val, "Lower bound of the slider value range")
-        gb_config_layout.add_row_tooltip("Maximum", self._txt_max_val, "Upper bound of the slider value range")
-        gb_config_layout.add_row_tooltip("Step", self._txt_step_size, "Minimum increment")
-        gb_config_layout.add_row_tooltip("Width", self._sld_vertical_width, "Unitless width ratio for a vertical slider only")
-        gb_config_layout.add_row_tooltip("Label Size", self._sld_label_size, "Unitless size ratio")
-        gb_config_layout.add_row_tooltip("Major Ticks", self._spn_major_ticks, "Number of major tick marks (with a label) to draw")
-        gb_config_layout.add_row_tooltip("Minor Ticks", self._spn_minor_ticks, "Number of minor tick marks (without labels) to draw")
+        gb_config_layout.add_row_tooltip(tr("Orientation"), self._cmb_orientation, tr("Orientation of the slider"))
+        gb_config_layout.add_row_tooltip(tr("Minimum"), self._txt_min_val, tr("Lower bound of the slider value range"))
+        gb_config_layout.add_row_tooltip(tr("Maximum"), self._txt_max_val, tr("Upper bound of the slider value range"))
+        gb_config_layout.add_row_tooltip(tr("Step"), self._txt_step_size, tr("Minimum increment"))
+        gb_config_layout.add_row_tooltip(tr("Width"), self._sld_vertical_width, tr("Unitless width ratio for a vertical slider only"))
+        gb_config_layout.add_row_tooltip(tr("Label Size"), self._sld_label_size, tr("Unitless size ratio"))
+        gb_config_layout.add_row_tooltip(tr("Major Ticks"), self._spn_major_ticks, tr("Number of major tick marks (with a label) to draw"))
+        gb_config_layout.add_row_tooltip(tr("Minor Ticks"), self._spn_minor_ticks, tr("Number of minor tick marks (without labels) to draw"))
 
         gb_label_layout = QVBoxLayout(gb_label)
         gb_label_layout.addWidget(self._label_format_config_widget)

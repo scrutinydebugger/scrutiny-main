@@ -47,6 +47,7 @@ from scrutiny.gui.widgets import mixins as gui_mixins
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
 from scrutiny.tools.global_counters import global_i64_counter
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 from scrutiny import tools
 
@@ -149,11 +150,11 @@ class ValueStandardItem(QStandardItem):
         value_enum = cast(Optional[EmbeddedEnum], self.data(ENUM_DATA_ROLE))
         display_txt: Optional[str] = None
         if value_to_set is None:
-            display_txt = f"N/A"
+            display_txt = tr("N/A")
             if status == ValueStatus.NullPtrDereferenced:
-                display_txt += " (null)"
+                display_txt += tr(" (null)")
             elif status == ValueStatus.ForbiddenRegion:
-                display_txt += " (forbidden)"
+                display_txt += tr(" (forbidden)")
         elif isinstance(value_to_set, float):
             display_txt = '%g' % value_to_set
         elif isinstance(value_to_set, bool):
@@ -321,7 +322,7 @@ class ValueEditDelegate(QStyledItemDelegate):
 
 
 class WatchComponentTreeWidget(WatchableTreeWidget):
-    NEW_FOLDER_DEFAULT_NAME = "New Folder"
+    NEW_FOLDER_DEFAULT_NAME = tr("New Folder")
 
     class _Signals(QObject):
         value_written = Signal(str, object)    # fqn, value
@@ -337,7 +338,7 @@ class WatchComponentTreeWidget(WatchableTreeWidget):
         self.setDragEnabled(True)
         self.setDropIndicatorShown(True)
         self.setDragDropMode(self.DragDropMode.DragDrop)
-        self.set_header_labels(['', 'Value', 'Memory (hex)', 'Type', 'Enum'])
+        self.set_header_labels(['', tr('Value'), tr('Memory (hex)'), tr('Type'), tr('Enum')])
         self.signals = self._Signals()
         self.setItemDelegateForColumn(self.model().value_col(), ValueEditDelegate(self))
         self.setItemDelegateForColumn(self.model().raw_data_col(), RawDataEditDelegate(self))
@@ -375,10 +376,10 @@ class WatchComponentTreeWidget(WatchableTreeWidget):
             if len(selected_watchable_items_unordered) == 1 and allow_reveal_fqn:
                 self.signals.request_reveal_fqn.emit(selected_watchable_items_unordered[0].fqn)
 
-        new_folder_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Folder), "New Folder")
+        new_folder_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Folder), tr("New Folder"))
         new_folder_action.triggered.connect(new_folder_action_slot)
 
-        remove_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.RedX), "Remove")
+        remove_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.RedX), tr("Remove"))
         remove_action.setEnabled(len(selected_items_no_nested_unordered) > 0)
         remove_action.triggered.connect(remove_action_slot)
 
@@ -397,7 +398,7 @@ class WatchComponentTreeWidget(WatchableTreeWidget):
                     break
 
         # Reveal in varlist
-        reveal_in_varlist_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Eye), "Reveal in Source")
+        reveal_in_varlist_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Eye), tr("Reveal in Source"))
         reveal_in_varlist_action.setEnabled(allow_reveal_fqn)
         reveal_in_varlist_action.triggered.connect(reveal_fqn_slot)
 
@@ -418,14 +419,14 @@ class WatchComponentTreeWidget(WatchableTreeWidget):
 
             self.signals.export_val_to_file.emit(watchable_item_list)
 
-        export_vals_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.FileSCVAL), "Export to file")
+        export_vals_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.FileSCVAL), tr("Export to file"))
         export_vals_action.triggered.connect(export_slot)
         export_vals_action.setEnabled(self._allow_export_vals and len(selected_items_no_nested_unordered) > 0)
 
-        numeric_format_menu = context_menu.addMenu(theme.load_tiny_icon(assets.Icons.NumericFormat), "Integer numeric format")
-        numeric_format_decimal_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatDecimal), "Decimal")
-        numeric_format_hex_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatHexadecimal), "Hexadecimal")
-        numeric_format_binary_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatBinary), "Binary")
+        numeric_format_menu = context_menu.addMenu(theme.load_tiny_icon(assets.Icons.NumericFormat), tr("Integer numeric format"))
+        numeric_format_decimal_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatDecimal), tr("Decimal"))
+        numeric_format_hex_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatHexadecimal), tr("Hexadecimal"))
+        numeric_format_binary_action = numeric_format_menu.addAction(theme.load_tiny_icon(assets.Icons.NumericFormatBinary), tr("Binary"))
 
         def apply_format_to_watchable(format: NumericFormat, item: WatchableStandardItem, visible: bool) -> None:
             value_item = self.model().get_value_item(item)
@@ -1061,9 +1062,9 @@ class WatchComponentTreeModel(WatchableTreeModel):
                 if isinstance(item, ValueStandardItem):
                     item.setData(None, ENUM_DATA_ROLE)
                     item.setEditable(False)
-                    item.setText('N/A')
+                    item.setText(tr('N/A'))
                 elif isinstance(item, RawDataStandardItem):
-                    item.setText('N/A')
+                    item.setText(tr('N/A'))
                     item.setEditable(False)
                 elif isinstance(item, DataTypeStandardItem):
                     item.set_datatype(EmbeddedDataType.NA)

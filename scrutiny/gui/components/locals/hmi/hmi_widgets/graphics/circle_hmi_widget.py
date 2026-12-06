@@ -16,6 +16,7 @@ from scrutiny.gui.component_app_interface import AbstractComponentAppInterface
 from scrutiny.gui.components.locals.hmi.hmi_widgets.base_hmi_widget import BaseHMIWidget, WatchableValueType
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.gui.components.locals.hmi.common.pen_config import PenConfigWidget, PenConfigStateDict
 from scrutiny.gui.components.locals.hmi.common.brush_config import BrushConfigWidget, BrushConfigStateDict
@@ -39,8 +40,8 @@ class CircleHMIWidget(BaseHMIWidget):
 
         layout = QVBoxLayout(self._config_widget)
 
-        gb_border = QGroupBox("Border")
-        gb_fill = QGroupBox("Fill")
+        gb_border = QGroupBox(tr("Border"))
+        gb_fill = QGroupBox(tr("Fill"))
 
         gb_border_layout = QVBoxLayout(gb_border)
         gb_fill_layout = QVBoxLayout(gb_fill)

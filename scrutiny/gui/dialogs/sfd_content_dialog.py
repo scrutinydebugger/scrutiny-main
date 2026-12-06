@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QDialog, QFormLayout, QLabel, QWidget, QVBoxLayout
 from PySide6.QtCore import Qt
 
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 from scrutiny import sdk
 from scrutiny.tools.typing import *
 
@@ -25,7 +26,7 @@ class SFDContentDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
-        self.setWindowTitle("Scrutiny Firmware Description (SFD)")
+        self.setWindowTitle(tr("Scrutiny Firmware Description (SFD)"))
         self.setMinimumWidth(300)
         basic_gb = QGroupBox()
         project_gb = QGroupBox()
@@ -33,16 +34,16 @@ class SFDContentDialog(QDialog):
         layout.addWidget(basic_gb)
         layout.addWidget(project_gb)
         layout.addWidget(sfd_generation_gb)
-        basic_gb.setTitle("Basic")
-        project_gb.setTitle("Project")
-        sfd_generation_gb.setTitle("SFD Generation")
+        basic_gb.setTitle(tr("Basic"))
+        project_gb.setTitle(tr("Project"))
+        sfd_generation_gb.setTitle(tr("SFD Generation"))
         self.setModal(True)
 
         def write_fields(gb: QGroupBox, fields: List[Tuple[str, Optional[str]]]) -> None:
             layout = QFormLayout(gb)
             for field in fields:
-                property_label = QLabel(f"{field[0]}: ")
-                value = "N/A"
+                property_label = QLabel(tr("{field_name}: ").format(field_name=field[0]))
+                value = tr("N/A")
                 if field[1] is not None:
                     value = field[1]
                 value_label = QLabel(value)
@@ -54,19 +55,19 @@ class SFDContentDialog(QDialog):
 
         def write_na(gb: QGroupBox) -> None:
             layout = QVBoxLayout(gb)
-            label = QLabel("N/A")
+            label = QLabel(tr("N/A"))
             label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             layout.addWidget(label)
 
-        write_fields(basic_gb, [("Firmware ID", sfd.firmware_id)])
+        write_fields(basic_gb, [(tr("Firmware ID"), sfd.firmware_id)])
 
         if sfd.metadata is None:
             write_na(project_gb)
         else:
             project_fields: List[Tuple[str, Optional[str]]] = [
-                ("Project name", sfd.metadata.project_name),
-                ("Version", sfd.metadata.version),
-                ("Author", sfd.metadata.author)
+                (tr("Project name"), sfd.metadata.project_name),
+                (tr("Version"), sfd.metadata.version),
+                (tr("Author"), sfd.metadata.author)
             ]
 
             write_fields(project_gb, project_fields)
@@ -78,9 +79,9 @@ class SFDContentDialog(QDialog):
             if sfd.metadata.generation_info.timestamp is not None:
                 dt = sfd.metadata.generation_info.timestamp.strftime(r"%Y-%m-%d %H:%M:%S")
             sfd_generation_fields = [
-                ("Scrutiny Version", sfd.metadata.generation_info.scrutiny_version),
-                ("Python Version", sfd.metadata.generation_info.python_version),
-                ("System", sfd.metadata.generation_info.system_type),
-                ("Created on", dt)
+                (tr("Scrutiny Version"), sfd.metadata.generation_info.scrutiny_version),
+                (tr("Python Version"), sfd.metadata.generation_info.python_version),
+                (tr("System"), sfd.metadata.generation_info.system_type),
+                (tr("Created on"), dt)
             ]
             write_fields(sfd_generation_gb, sfd_generation_fields)

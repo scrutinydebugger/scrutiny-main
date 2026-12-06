@@ -17,6 +17,7 @@ from scrutiny.gui.tools.validators import NotEmptyValidator
 from scrutiny.gui.dialogs.device_config.base_config_pane import BaseConfigPane
 from scrutiny.tools.typing import *
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 
 class RTTConfigPane(BaseConfigPane):
@@ -38,19 +39,19 @@ class RTTConfigPane(BaseConfigPane):
         self._target_device_text_box = ValidableLineEdit(soft_validator=NotEmptyValidator())
         self._jlink_interface_combo_box = QComboBox()
 
-        self._jlink_interface_combo_box.addItem("SWD", sdk.RTTLinkConfig.JLinkInterface.SWD)
-        self._jlink_interface_combo_box.addItem("JTAG", sdk.RTTLinkConfig.JLinkInterface.JTAG)
-        self._jlink_interface_combo_box.addItem("ICSP", sdk.RTTLinkConfig.JLinkInterface.ICSP)
-        self._jlink_interface_combo_box.addItem("FINE", sdk.RTTLinkConfig.JLinkInterface.FINE)
-        self._jlink_interface_combo_box.addItem("SPI", sdk.RTTLinkConfig.JLinkInterface.SPI)
-        self._jlink_interface_combo_box.addItem("C2", sdk.RTTLinkConfig.JLinkInterface.C2)
+        self._jlink_interface_combo_box.addItem(tr("SWD"), sdk.RTTLinkConfig.JLinkInterface.SWD)
+        self._jlink_interface_combo_box.addItem(tr("JTAG"), sdk.RTTLinkConfig.JLinkInterface.JTAG)
+        self._jlink_interface_combo_box.addItem(tr("ICSP"), sdk.RTTLinkConfig.JLinkInterface.ICSP)
+        self._jlink_interface_combo_box.addItem(tr("FINE"), sdk.RTTLinkConfig.JLinkInterface.FINE)
+        self._jlink_interface_combo_box.addItem(tr("SPI"), sdk.RTTLinkConfig.JLinkInterface.SPI)
+        self._jlink_interface_combo_box.addItem(tr("C2"), sdk.RTTLinkConfig.JLinkInterface.C2)
 
         self._buffer_index_spinbox = QSpinBox()
         self._buffer_index_spinbox.setMinimum(0)
 
-        layout.addRow(QLabel("Interface: "), self._jlink_interface_combo_box)
-        layout.addRow(QLabel("Target Device: "), self._target_device_text_box)
-        layout.addRow(QLabel("Buffer index: "), self._buffer_index_spinbox)
+        layout.addRow(QLabel(tr("Interface: ")), self._jlink_interface_combo_box)
+        layout.addRow(QLabel(tr("Target Device: ")), self._target_device_text_box)
+        layout.addRow(QLabel(tr("Buffer index: ")), self._buffer_index_spinbox)
 
         # Make sure the red background disappear when we type (fixing the invalid content)
         self._target_device_text_box.textChanged.connect(self._target_device_text_box.validate_expect_not_wrong_default_slot)

@@ -27,6 +27,7 @@ from scrutiny.gui import assets
 from scrutiny.gui.core.qt import make_qt_app, cleanup_qt_app
 from scrutiny.gui.tools.opengl import prepare_for_opengl
 from scrutiny.gui.themes import scrutiny_set_theme, scrutiny_get_theme
+from scrutiny.gui.lang.lang_code import LangCode
 from dataclasses import dataclass
 
 from scrutiny.tools.typing import *
@@ -58,6 +59,7 @@ class ScrutinyQtGUI:
         start_local_server: bool = False
         local_server_port: int = DEFAULT_SERVER_PORT
         theme: SupportedTheme = SupportedTheme.Default
+        lang: Optional[LangCode] = None
 
         SCRUTINY_GUI_WATCH_UPDATE_RATE: Optional[float] = _DEFAULT_SCRUTINY_GUI_WATCH_UPDATE_RATE
         SCRUTINY_GUI_HMI_UPDATE_RATE: Optional[float] = _DEFAULT_SCRUTINY_GUI_HMI_UPDATE_RATE
@@ -85,7 +87,8 @@ class ScrutinyQtGUI:
                  opengl_enabled: bool = True,
                  start_local_server: bool = False,
                  local_server_port: int = DEFAULT_SERVER_PORT,
-                 theme: SupportedTheme = SupportedTheme.Fusion
+                 theme: SupportedTheme = SupportedTheme.Fusion,
+                 lang: Optional[LangCode] = None
                  ) -> None:
         if self.__class__._instance is not None:
             raise RuntimeError(f"Only a single instance of {self.__class__.__name__} can run.")
@@ -138,6 +141,7 @@ class ScrutinyQtGUI:
             local_server_port=local_server_port,
             start_local_server=start_local_server,
             theme=theme,
+            lang=lang,
             SCRUTINY_GUI_WATCH_UPDATE_RATE=SCRUTINY_GUI_WATCH_UPDATE_RATE,
             SCRUTINY_GUI_HMI_UPDATE_RATE=SCRUTINY_GUI_HMI_UPDATE_RATE,
             SCRUTINY_GUI_SERVER_THROTTLING_RATE=SCRUTINY_GUI_SERVER_THROTTLING_RATE,
@@ -173,7 +177,12 @@ class ScrutinyQtGUI:
                     logger.warning(
                         "Using X11 on WSL. An improper X11 configuration may prevent this app from starting. Make sure you can run a basic application (e.g. xeyes).")
 
-        app = make_qt_app(args)
+        from scrutiny.gui.lang.translator import set_lang, global_translator
+        if self.settings.lang is not None:
+            set_lang(self.settings.lang)
+
+        active_lang = global_translator.get_language()
+        app = make_qt_app(args, lang=active_lang)
         app.setDesktopFileName("scrutiny.gui")
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)  # Mac OS doesn't display the icon by default.
 

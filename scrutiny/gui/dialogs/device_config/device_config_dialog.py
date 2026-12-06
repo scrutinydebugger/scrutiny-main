@@ -21,6 +21,7 @@ from scrutiny.gui.widgets.feedback_label import FeedbackLabel
 from scrutiny.gui.core.persistent_data import AppPersistentData
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.gui.dialogs.device_config.tcp_udp import TCPConfigPane, UDPConfigPane
 from scrutiny.gui.dialogs.device_config.serial import SerialConfigPane
@@ -65,12 +66,12 @@ class SupportedLinkType:
 class DeviceConfigDialog(QDialog):
 
     SUPPORTED_LINKS: Dict[sdk.DeviceLinkType, SupportedLinkType] = {
-        sdk.DeviceLinkType.NONE: SupportedLinkType(ui_pane=NoConfigPane, display_name='None', sort_order=0),
-        #  sdk.DeviceLinkType.TCP: SupportedLinkType(ui_pane=TCPConfigPane, display_name="TCP/IP", sort_order=1), # Not supported by the server yet
-        sdk.DeviceLinkType.UDP: SupportedLinkType(ui_pane=UDPConfigPane, display_name="UDP/IP", sort_order=2),
-        sdk.DeviceLinkType.Serial: SupportedLinkType(ui_pane=SerialConfigPane, display_name="Serial", sort_order=3),
-        sdk.DeviceLinkType.RTT: SupportedLinkType(ui_pane=RTTConfigPane, display_name="JLink RTT", sort_order=4),
-        sdk.DeviceLinkType.CAN: SupportedLinkType(ui_pane=CanBusConfigPane, display_name="CAN", sort_order=5)
+        sdk.DeviceLinkType.NONE: SupportedLinkType(ui_pane=NoConfigPane, display_name=tr('None'), sort_order=0),
+        #  sdk.DeviceLinkType.TCP: SupportedLinkType(ui_pane=TCPConfigPane, display_name=tr("TCP/IP"), sort_order=1), # Not supported by the server yet
+        sdk.DeviceLinkType.UDP: SupportedLinkType(ui_pane=UDPConfigPane, display_name=tr("UDP/IP"), sort_order=2),
+        sdk.DeviceLinkType.Serial: SupportedLinkType(ui_pane=SerialConfigPane, display_name=tr("Serial"), sort_order=3),
+        sdk.DeviceLinkType.RTT: SupportedLinkType(ui_pane=RTTConfigPane, display_name=tr("JLink RTT"), sort_order=4),
+        sdk.DeviceLinkType.CAN: SupportedLinkType(ui_pane=CanBusConfigPane, display_name=tr("CAN"), sort_order=5)
     }
 
     _link_type_combo_box: QComboBox
@@ -102,7 +103,7 @@ class DeviceConfigDialog(QDialog):
         demo_mode_container = QWidget()
         demo_mode_container_layout = QHBoxLayout(demo_mode_container)
         demo_mode_container_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        self._chk_demo_mode = QCheckBox("Demo Device", self)
+        self._chk_demo_mode = QCheckBox(tr("Demo Device"), self)
         btn_demo_mode_info = QPushButton()
         btn_demo_mode_info.setMaximumWidth(self.height())
         btn_demo_mode_info.setFlat(True)
@@ -220,7 +221,7 @@ class DeviceConfigDialog(QDialog):
         self._feedback_label.set_error(error)
 
     def _set_waiting_status(self) -> None:
-        self._feedback_label.set_info("Waiting for the server...")
+        self._feedback_label.set_info(tr("Waiting for the server..."))
 
     def _btn_cancel_click(self) -> None:
         # Reload to the UI the config that is saved

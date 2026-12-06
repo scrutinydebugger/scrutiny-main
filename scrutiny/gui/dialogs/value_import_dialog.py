@@ -31,6 +31,7 @@ from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
 from scrutiny.gui.widgets import mixins as gui_mixins
 from scrutiny.gui.widgets.feedback_label import FeedbackLabel
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 from scrutiny import tools
@@ -87,14 +88,14 @@ class StatusItem(QTableWidgetItem):
             msg = f" : {msg}"
 
         if status == WriteStatus.Pending:
-            self.setText(f"Pending{msg}")
+            self.setText(tr("Pending") + msg)
             self.setData(Qt.ItemDataRole.DecorationRole, None)  # setIcon interface does not want None
         elif status == WriteStatus.Success:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Success))
-            self.setText(f"Success{msg}")
+            self.setText(tr("Success") + msg)
         elif status == WriteStatus.Failed:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Error))
-            self.setText(f"Failed{msg}")
+            self.setText(tr("Failed") + msg)
 
 
 class PathItem(QTableWidgetItem):
@@ -124,9 +125,9 @@ class StatsWidget(QWidget):
         self.lbl_failed = QLabel()
 
         layout = QFormLayout(self)
-        layout.addRow("Pending: ", self.lbl_pending)
-        layout.addRow("Success: ", self.lbl_success)
-        layout.addRow("Failed: ", self.lbl_failed)
+        layout.addRow(tr("Pending: "), self.lbl_pending)
+        layout.addRow(tr("Success: "), self.lbl_success)
+        layout.addRow(tr("Failed: "), self.lbl_failed)
 
     def update_stats(self, stats: ProgressStats) -> None:
         self.lbl_pending.setText(str(stats.pending))
@@ -141,7 +142,7 @@ class UploadTable(QTableWidget):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.setColumnCount(2)
-        self.setHorizontalHeaderLabels(["Element", "Status"])
+        self.setHorizontalHeaderLabels([tr("Element"), tr("Status")])
         self.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)
@@ -192,13 +193,13 @@ class ValueImportDialog(QDialog):
                  ) -> None:
         super().__init__(parent)
 
-        self.setWindowTitle("Import values")
+        self.setWindowTitle(tr("Import values"))
         self._server_manager = server_manager
         self._logger = logging.getLogger(self.__class__.__name__)
         self._stats = ProgressStats()
 
-        self._btn_stop = QPushButton("Stop")
-        self._btn_close = QPushButton("Close")
+        self._btn_stop = QPushButton(tr("Stop"))
+        self._btn_close = QPushButton(tr("Close"))
         self._stop_requested = False
         self._stats_widget = StatsWidget()
         self._complete_summary_label = FeedbackLabel()
@@ -267,7 +268,7 @@ class ValueImportDialog(QDialog):
         if self._stop_requested:    # User wants to stop
             for i in range(row, self._table.rowCount()):    # Pending becomes fail
                 self._stats.add_fail()
-                self._set_row_status(i, WriteStatus.Failed, "Stopped")
+                self._set_row_status(i, WriteStatus.Failed, tr("Stopped"))
             self._complete()
             return
 
@@ -278,7 +279,7 @@ class ValueImportDialog(QDialog):
 
         # Bad value, immediate fail. Require a corrupted file
         if not isinstance(value_to_write, (int, float, bool, str)):
-            self._set_row_status(row, WriteStatus.Failed, "Invalid data type")
+            self._set_row_status(row, WriteStatus.Failed, tr("Invalid data type"))
             self._stats.add_fail()
             invoke_later(start_write_next_row)
             return
@@ -317,7 +318,7 @@ class ValueImportDialog(QDialog):
         self._btn_stop.setEnabled(False)
         self._btn_close.setEnabled(True)
 
-        msg = f"{self._stats.success}/{self._stats.total()} values imported"
+        msg = tr("{success}/{total} values imported").format(success=self._stats.success, total=self._stats.total())
         if self._stats.success == self._stats.total():
             self._complete_summary_label.set_success(msg)
         else:

@@ -18,6 +18,7 @@ from PySide6.QtCore import QDir
 import enum
 
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.lang_code import LangCode
 
 ASSET_PATH = os.path.dirname(__file__)
 
@@ -151,6 +152,41 @@ class Icons(enum.Enum):
     NumericFormatDecimal = "numeric_format_dec"
     NumericFormat = "numeric_format"
     F_x = "f_x"
+
+    FlagDe = "flag_de"
+    FlagEn = "flag_en"
+    FlagEs = "flag_es"
+    FlagFr = "flag_fr"
+    FlagHi = "flag_hi"
+    FlagIt = "flag_it"
+    FlagJa = "flag_ja"
+    FlagKo = "flag_ko"
+    FlagPtBR = "flag_pt_BR"
+    FlagRu = "flag_ru"
+    FlagZhCN = "flag_zh_CN"
+    FlagZhTW = "flag_zh_TW"
+    FlagPl = "flag_pl"
+
+    @staticmethod
+    def get_flag_icon(lang_code: 'LangCode') -> 'Icons':
+        mapping: Dict['LangCode', 'Icons'] = {
+            LangCode.German: Icons.FlagDe,
+            LangCode.English: Icons.FlagEn,
+            LangCode.Spanish: Icons.FlagEs,
+            LangCode.French: Icons.FlagFr,
+            LangCode.Hindi: Icons.FlagHi,
+            LangCode.Italian: Icons.FlagIt,
+            LangCode.Japanese: Icons.FlagJa,
+            LangCode.Korean: Icons.FlagKo,
+            LangCode.PortugueseBrazil: Icons.FlagPtBR,
+            LangCode.Russian: Icons.FlagRu,
+            LangCode.ChineseSimplified: Icons.FlagZhCN,
+            LangCode.ChineseTraditional: Icons.FlagZhTW,
+            LangCode.Polish: Icons.FlagPl,
+        }
+        if lang_code not in mapping:
+            raise ValueError(f"No flag icon for language code {lang_code}")
+        return mapping[lang_code]
 
 
 _filename_cache: Dict[Tuple[Icons, IconFormat, IconSet], Path] = {}

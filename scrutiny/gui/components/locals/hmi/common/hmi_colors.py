@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtCore import QSize
 
 from scrutiny.gui.components.locals.hmi.hmi_theme import HMITheme
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 
@@ -49,11 +50,11 @@ def create_color_combobox() -> QComboBox:
     combobox = QComboBox()
     icon_size = QSize(combobox.sizeHint().height(), combobox.sizeHint().height())
     for color, text in [
-        (HMIColor.GOOD, "Good"),
-        (HMIColor.WARNING, "Warning"),
-        (HMIColor.DANGER, "Danger"),
-        (HMIColor.HIGHLIGHT, "Highlight"),
-        (HMIColor.INACTIVE, "Inactive")
+        (HMIColor.GOOD, tr("Good")),
+        (HMIColor.WARNING, tr("Warning")),
+        (HMIColor.DANGER, tr("Danger")),
+        (HMIColor.HIGHLIGHT, tr("Highlight")),
+        (HMIColor.INACTIVE, tr("Inactive"))
     ]:
         icon = QPixmap(icon_size)
         icon.fill(color.to_qcolor())

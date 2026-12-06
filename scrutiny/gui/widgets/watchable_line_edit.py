@@ -25,6 +25,7 @@ from scrutiny.gui.tools import nodetype_2_icon
 from scrutiny.gui import assets
 
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 
@@ -89,9 +90,9 @@ class WatchableLineEdit(QLineEdit):
     def set_text_mode_enabled(self, val: bool) -> None:
         """Allow or disable text value. When disabled, only drag&drop of watchable is possible"""
         if val:
-            self.setPlaceholderText("Drag or Value")
+            self.setPlaceholderText(tr("Drag or Value"))
         else:
-            self.setPlaceholderText("Drag")
+            self.setPlaceholderText(tr("Drag"))
 
         self._text_mode_enabled = val
         if self._mode == self.Mode.TEXT:

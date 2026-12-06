@@ -18,6 +18,7 @@ from scrutiny.gui.tools.validators import NotEmptyValidator, QStandardNotationDo
 from scrutiny.gui.dialogs.device_config.base_config_pane import BaseConfigPane
 from scrutiny.tools.typing import *
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 
 class SerialConfigPane(BaseConfigPane):
@@ -65,19 +66,19 @@ class SerialConfigPane(BaseConfigPane):
         self._databits_combo_box.setCurrentIndex(self._databits_combo_box.findData(sdk.SerialLinkConfig.DataBits.EIGHT))
 
         self._parity_combo_box = QComboBox()
-        self._parity_combo_box.addItem("None", sdk.SerialLinkConfig.Parity.NONE)
-        self._parity_combo_box.addItem("Even", sdk.SerialLinkConfig.Parity.EVEN)
-        self._parity_combo_box.addItem("Odd", sdk.SerialLinkConfig.Parity.ODD)
-        self._parity_combo_box.addItem("Mark", sdk.SerialLinkConfig.Parity.MARK)
-        self._parity_combo_box.addItem("Space", sdk.SerialLinkConfig.Parity.SPACE)
+        self._parity_combo_box.addItem(tr("None"), sdk.SerialLinkConfig.Parity.NONE)
+        self._parity_combo_box.addItem(tr("Even"), sdk.SerialLinkConfig.Parity.EVEN)
+        self._parity_combo_box.addItem(tr("Odd"), sdk.SerialLinkConfig.Parity.ODD)
+        self._parity_combo_box.addItem(tr("Mark"), sdk.SerialLinkConfig.Parity.MARK)
+        self._parity_combo_box.addItem(tr("Space"), sdk.SerialLinkConfig.Parity.SPACE)
         self._parity_combo_box.setCurrentIndex(self._parity_combo_box.findData(sdk.SerialLinkConfig.Parity.NONE))
 
-        layout.addRow(QLabel("Port: "), self._port_name_textbox)
-        layout.addRow(QLabel("Baudrate: "), self._baudrate_textbox)
-        layout.addRow(QLabel("Stop bits: "), self._stopbits_combo_box)
-        layout.addRow(QLabel("Data bits: "), self._databits_combo_box)
-        layout.addRow(QLabel("Parity: "), self._parity_combo_box)
-        layout.addRow(QLabel("Start delay (sec): "), self._start_delay_textbox)
+        layout.addRow(QLabel(tr("Port: ")), self._port_name_textbox)
+        layout.addRow(QLabel(tr("Baudrate: ")), self._baudrate_textbox)
+        layout.addRow(QLabel(tr("Stop bits: ")), self._stopbits_combo_box)
+        layout.addRow(QLabel(tr("Data bits: ")), self._databits_combo_box)
+        layout.addRow(QLabel(tr("Parity: ")), self._parity_combo_box)
+        layout.addRow(QLabel(tr("Start delay (sec): ")), self._start_delay_textbox)
 
         # Make sure the red background disappear when we type (fixing the invalid content)
         self._port_name_textbox.textChanged.connect(self._port_name_textbox.validate_expect_not_wrong_default_slot)

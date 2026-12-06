@@ -21,6 +21,7 @@ from PySide6.QtCore import Qt
 from scrutiny.gui.tools import prompt
 from scrutiny.gui.core.persistent_data import gui_persistent_data
 from scrutiny.sdk.listeners.csv_logger import CSVLogger, CSVConfig
+from scrutiny.gui.lang.translator import tr
 from scrutiny.tools.typing import *
 
 
@@ -43,7 +44,7 @@ class CsvLoggingMenuWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        self._chk_enable = QCheckBox("Log to CSV", self)
+        self._chk_enable = QCheckBox(tr("Log to CSV"), self)
         self._gb_content = QGroupBox()
         self._gb_content.setVisible(False)
         layout.addWidget(self._chk_enable)
@@ -70,9 +71,9 @@ class CsvLoggingMenuWidget(QWidget):
 
         gb_layout = QFormLayout(self._gb_content)
 
-        gb_layout.addRow("Folder", filebrowse_line)
-        gb_layout.addRow("File prefix", self._txt_filename_pattern)
-        gb_layout.addRow("Lines/file", self._spin_max_line_per_file)
+        gb_layout.addRow(tr("Folder"), filebrowse_line)
+        gb_layout.addRow(tr("File prefix"), self._txt_filename_pattern)
+        gb_layout.addRow(tr("Lines/file"), self._spin_max_line_per_file)
 
         self._chk_enable.checkStateChanged.connect(self._check_state_changed_slot)
 
@@ -135,15 +136,15 @@ class CsvLoggingMenuWidget(QWidget):
             return True
 
         MAX_NAME_DISPLAY = 3
-        msgbox_text = f"There are {len(conflicting_files)} existing files that may conflict with the given folder/name combination.\n"
+        msgbox_text = tr("There are {count} existing files that may conflict with the given folder/name combination.").format(count=len(conflicting_files)) + "\n"
         msgbox_text += '\n'.join([f"  - {file.name}" for file in conflicting_files[:MAX_NAME_DISPLAY]]) + '\n'
         if len(conflicting_files) > MAX_NAME_DISPLAY:
             diff = len(conflicting_files) - MAX_NAME_DISPLAY
-            msgbox_text += f'  - And {diff} others\n'
+            msgbox_text += tr("  - And {count} others").format(count=diff) + '\n'
 
-        msgbox_text += '\n Do you want to delete them?'
+        msgbox_text += '\n' + tr("Do you want to delete them?")
 
-        override = prompt.warning_yes_no_question(msg=msgbox_text, title="Filename conflict")
+        override = prompt.warning_yes_no_question(msg=msgbox_text, title=tr("Filename conflict"))
 
         if override:
             for file in conflicting_files:

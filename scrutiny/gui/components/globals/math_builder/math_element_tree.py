@@ -23,6 +23,7 @@ from scrutiny.gui.core.watchable_registry.watchable_registry import WatchableReg
 from scrutiny.gui.core.gui_math_watchable import GUIMathWatchable
 from scrutiny.gui.core.scrutiny_drag_data import ScrutinyDragData
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 from scrutiny.gui import assets
 
 from scrutiny.tools.typing import *
@@ -53,7 +54,7 @@ class MathExprStandardItem(QStandardItem):
 
 class MathTreeModel(BaseTreeModelWithStyle):
 
-    HEADERS = ['Element', 'Content', 'Path']
+    HEADERS = [tr('Element'), tr('Content'), tr('Path')]
     _watchable_registry: WatchableRegistry
 
     def __init__(self, watchable_registry: WatchableRegistry) -> None:
@@ -311,7 +312,7 @@ class MathTreeModel(BaseTreeModelWithStyle):
 
 # region TreeView
 class MathTreeView(BaseTreeView):
-    NEW_FOLDER_DEFAULT_NAME = "New Folder"
+    NEW_FOLDER_DEFAULT_NAME = tr("New Folder")
 
     class _Signals(QObject):
         edit_requested = Signal(str)        # str
@@ -385,11 +386,11 @@ class MathTreeView(BaseTreeView):
         def new_folder_slot() -> None:
             self._new_folder(self.NEW_FOLDER_DEFAULT_NAME, parent, insert_row)
 
-        new_folder_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Folder), "New Folder")
+        new_folder_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.Folder), tr("New Folder"))
         new_folder_action.triggered.connect(new_folder_slot)
 
-        edit_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.TextEdit), "Edit")
-        remove_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.RedX), "Remove")
+        edit_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.TextEdit), tr("Edit"))
+        remove_action = context_menu.addAction(theme.load_tiny_icon(assets.Icons.RedX), tr("Remove"))
 
         if len(selected_math_items) == 1:
             edit_action.setEnabled(True)
@@ -442,7 +443,7 @@ class MathTreeView(BaseTreeView):
         if self._model.rowCount() == 0:
             painter = QPainter(self.viewport())
             painter.setPen(self.palette().placeholderText().color())
-            painter.drawText(self.viewport().rect(), Qt.AlignmentFlag.AlignCenter, "No math elements defined")
+            painter.drawText(self.viewport().rect(), Qt.AlignmentFlag.AlignCenter, tr("No math elements defined"))
             painter.end()
 
 

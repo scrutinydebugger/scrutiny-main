@@ -18,6 +18,7 @@ from scrutiny.gui.component_app_interface import AbstractComponentAppInterface
 from scrutiny.gui.components.locals.hmi.hmi_widgets.base_hmi_widget import BaseHMIWidget, WatchableValueType
 from scrutiny.gui import assets
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.gui.components.locals.hmi.common.pen_config import PenConfigWidget, PenConfigStateDict
 from scrutiny.gui.components.locals.hmi.common.hit_zones import RectHitZone
@@ -41,15 +42,15 @@ class LineHMIWidget(BaseHMIWidget):
 
         layout = QVBoxLayout(self._config_widget)
         self._cmb_orientation = QComboBox()
-        self._cmb_orientation.addItem("Vertical", Qt.Orientation.Vertical)
-        self._cmb_orientation.addItem("Horizontal", Qt.Orientation.Horizontal)
+        self._cmb_orientation.addItem(tr("Vertical"), Qt.Orientation.Vertical)
+        self._cmb_orientation.addItem(tr("Horizontal"), Qt.Orientation.Horizontal)
         self._cmb_orientation.setCurrentIndex(self._cmb_orientation.findData(Qt.Orientation.Horizontal))
         self._cmb_orientation.setMaximumWidth(self._cmb_orientation.sizeHint().width())
 
         layout.addWidget(self._pen_config)
         container = QWidget()
         container_layout = TooltipFormLayout(container)
-        container_layout.add_row_tooltip("Orientation", self._cmb_orientation, "The line orientation")
+        container_layout.add_row_tooltip(tr("Orientation"), self._cmb_orientation, tr("The line orientation"))
         layout.addWidget(container)
         self._pen_config.signals.changed.connect(self._config_changed_slot)
         self._cmb_orientation.currentIndexChanged.connect(self._config_changed_slot)

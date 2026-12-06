@@ -1,0 +1,179 @@
+#    translator.py
+#        The translation engine. Loads language mappings and provides the tr() function used
+#        across the GUI
+#
+#   - License : MIT - See LICENSE file
+#   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-main)
+#
+#    Copyright (c) 2026 Scrutiny Debugger
+
+__all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
+
+import locale
+import logging
+import importlib
+from dataclasses import dataclass
+
+from scrutiny.tools.typing import *
+from scrutiny.gui.lang.lang_code import LangCode
+from scrutiny.gui.core.persistent_data import gui_persistent_data
+
+
+DEFAULT_LANG = LangCode.English
+
+# Locales that need a full match (language + region) because multiple LangCode entries share the same language prefix
+_FULL_LOCALE_MAP: Dict[str, LangCode] = {
+    'zh_CN': LangCode.ChineseSimplified,
+    'zh_TW': LangCode.ChineseTraditional,
+    'pt_BR': LangCode.PortugueseBrazil,
+}
+
+# Locales that can be matched by the 2-letter language prefix alone
+_PREFIX_MAP: Dict[str, LangCode] = {
+    'en': LangCode.English,
+    'fr': LangCode.French,
+    'hi': LangCode.Hindi,
+    'de': LangCode.German,
+    'es': LangCode.Spanish,
+    'ja': LangCode.Japanese,
+    'ko': LangCode.Korean,
+    'ru': LangCode.Russian,
+    'it': LangCode.Italian,
+    'pl': LangCode.Polish,
+}
+
+
+@dataclass
+class Language:
+    code: LangCode
+    name: str
+
+
+class Translator:
+    PERSISTENT_DATA_KEY = 'lang'
+
+    AVAILABLE_LANGUAGES = {
+        LangCode.English: Language(LangCode.English, "English"),
+        LangCode.French: Language(LangCode.French, "Français"),
+        LangCode.ChineseSimplified: Language(LangCode.ChineseSimplified, "简体中文"),
+        LangCode.ChineseTraditional: Language(LangCode.ChineseTraditional, "繁體中文"),
+        LangCode.Hindi: Language(LangCode.Hindi, "हिन्दी"),
+        LangCode.German: Language(LangCode.German, "Deutsch"),
+        LangCode.Spanish: Language(LangCode.Spanish, "Español"),
+        LangCode.Japanese: Language(LangCode.Japanese, "日本語"),
+        LangCode.Korean: Language(LangCode.Korean, "한국어"),
+        LangCode.PortugueseBrazil: Language(LangCode.PortugueseBrazil, "Português (Brasil)"),
+        LangCode.Russian: Language(LangCode.Russian, "Русский"),
+        LangCode.Italian: Language(LangCode.Italian, "Italiano"),
+        LangCode.Polish: Language(LangCode.Polish, "Polski"),
+    }
+
+    _logger: logging.Logger
+    _lang_mapping: Dict[str, str]
+    _current_lang: LangCode
+
+    def __init__(self, lang: LangCode = DEFAULT_LANG) -> None:
+        self._logger = logging.getLogger(self.__class__.__name__)
+        self._lang_mapping = {}
+        self._current_lang = DEFAULT_LANG
+        self.set_language(lang)
+
+    @staticmethod
+    def _load_mapping(lang_code: LangCode) -> Optional[Dict[str, str]]:
+        try:
+            module = importlib.import_module(f'.mappings.{lang_code.value}', package=__package__)
+        except ImportError:
+            return None
+        mapping = getattr(module, "MAPPING", None)
+        if mapping is None:
+            return None
+        return cast(Optional[Dict[str, str]], mapping)
+
+    @classmethod
+    def get_available_languages(cls) -> Dict[LangCode, Language]:
+        return cls.AVAILABLE_LANGUAGES.copy()
+
+    def get_language(self) -> LangCode:
+        return self._current_lang
+
+    def set_language(self, lang_code: LangCode) -> bool:
+        if lang_code not in self.AVAILABLE_LANGUAGES:
+            self._logger.error(f"Unknown language code '{lang_code}', falling back to English")
+            lang_code = DEFAULT_LANG
+        self._current_lang = lang_code
+        mapping = self._load_mapping(lang_code)
+        if mapping is None:
+            self._logger.error(f"No translation mapping available for {lang_code}")
+            self._lang_mapping = {}
+            return False
+        self._lang_mapping = mapping
+        return True
+
+    def translate(self, s: str) -> str:
+        translated = self._lang_mapping.get(s, None)
+        if translated is None:
+            if self._logger.isEnabledFor(logging.DEBUG):
+                self._logger.warning(f"Missing translation for key='{s}' in language '{self._current_lang.value}'")
+            return s
+        return translated
+
+    def translate_with_lang(self, lang_code: LangCode, key: str) -> str:
+        """Translate a key using a specific language mapping without changing the current language"""
+        mapping = self._load_mapping(lang_code)
+        if mapping is None:
+            return key
+        return mapping.get(key, key)
+
+    def get_active_mapping(self) -> Dict[str, str]:
+        return self._lang_mapping.copy()
+
+    @staticmethod
+    def get_system_lang() -> Optional[LangCode]:
+        try:
+            system_locale = locale.getdefaultlocale()[0]
+        except Exception:
+            return None
+
+        if system_locale is None:
+            return None
+
+        system_locale = system_locale.replace('-', '_')
+        lang_code = _FULL_LOCALE_MAP.get(system_locale)
+        if lang_code is not None:
+            return lang_code
+
+        prefix = system_locale[:2]
+        return _PREFIX_MAP.get(prefix)
+
+
+def _select_language() -> LangCode:
+    try:
+        stored = gui_persistent_data.global_namespace().get(Translator.PERSISTENT_DATA_KEY)
+        if isinstance(stored, str):
+            return LangCode(stored)
+    except Exception:
+        pass
+
+    system_lang = Translator.get_system_lang()
+    if system_lang is not None:
+        return system_lang
+    return DEFAULT_LANG
+
+
+global_translator = Translator(_select_language())
+
+
+def tr(key: str) -> str:
+    return global_translator.translate(key)
+
+
+def set_lang(lang: LangCode) -> None:
+    global_translator.set_language(lang)
+
+
+def save_lang_preference(lang: LangCode) -> None:
+    gui_persistent_data.global_namespace().set_str(Translator.PERSISTENT_DATA_KEY, lang.value)
+
+
+def translate_with_lang(lang: LangCode, key: str) -> str:
+    return global_translator.translate_with_lang(lang, key)

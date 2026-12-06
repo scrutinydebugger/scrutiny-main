@@ -17,6 +17,7 @@ from PySide6.QtCharts import QValueAxis
 from scrutiny.gui.widgets.validable_line_edit import FloatValidableLineEdit
 from scrutiny.gui.widgets.feedback_label import FeedbackLabel
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -43,8 +44,8 @@ class AxisEditData:
         self.axis = axis
         self.txt_min = FloatValidableLineEdit(hard_validator=QDoubleValidator())
         self.txt_max = FloatValidableLineEdit(hard_validator=QDoubleValidator())
-        self.btn_apply = QPushButton("Apply")
-        self.btn_reset = QPushButton("Reset")
+        self.btn_apply = QPushButton(tr("Apply"))
+        self.btn_reset = QPushButton(tr("Reset"))
         self.initial_min = tools.f2g(axis.min())
         self.initial_max = tools.f2g(axis.max())
 
@@ -63,10 +64,10 @@ class ChartRangeEditDialog(QDialog):
         super().__init__(parent)
 
         self._feedback_label = FeedbackLabel()
-        self._btn_close = QPushButton("Close")
-        self._btn_apply_all = QPushButton("Apply All")
+        self._btn_close = QPushButton(tr("Close"))
+        self._btn_apply_all = QPushButton(tr("Apply All"))
 
-        self.setWindowTitle(f"Axes range")
+        self.setWindowTitle(tr("Axes range"))
         self.setModal(True)
 
         self._axes_edit_data = []
@@ -87,9 +88,9 @@ class ChartRangeEditDialog(QDialog):
         for axis_data in self._axes_edit_data:
             prefix = ''
             if axis_data.axis.orientation() == Qt.Orientation.Horizontal:
-                prefix = 'X: '
+                prefix = tr('X: ')
             elif axis_data.axis.orientation() == Qt.Orientation.Vertical:
-                prefix = 'Y: '
+                prefix = tr('Y: ')
 
             gb_title = f'{prefix}{axis_data.axis.titleText()}'
             gb = QGroupBox(gb_title, self)
@@ -97,7 +98,7 @@ class ChartRangeEditDialog(QDialog):
             gb_layout.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
 
             min_container = QWidget()
-            minlabel = QLabel("Min:")
+            minlabel = QLabel(tr("Min:"))
             min_container_layout = QHBoxLayout(min_container)
             min_container_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
             min_container_layout.addWidget(minlabel)
@@ -107,7 +108,7 @@ class ChartRangeEditDialog(QDialog):
             gb_layout.addWidget(min_container)
 
             max_container = QWidget()
-            maxlabel = QLabel("Max:")
+            maxlabel = QLabel(tr("Max:"))
             max_container_layout = QHBoxLayout(max_container)
             max_container_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
             max_container_layout.addWidget(maxlabel)
@@ -209,7 +210,7 @@ class ChartRangeEditDialog(QDialog):
         valid_max = axis_data.txt_max.validate_expect_valid()
 
         if not valid_min or not valid_max:
-            self._feedback_label.set_error(f"{axis_name}: Invalid value")
+            self._feedback_label.set_error(tr("{axis_name}: Invalid value").format(axis_name=axis_name))
             return False
 
         minval = axis_data.txt_min.get_float_value()
@@ -226,7 +227,7 @@ class ChartRangeEditDialog(QDialog):
         axis_data.txt_max.set_float_value(maxval)
 
         if minval >= maxval:
-            self._feedback_label.set_error(f"{axis_name}: Min must be smaller than max")
+            self._feedback_label.set_error(tr("{axis_name}: Min must be smaller than max").format(axis_name=axis_name))
             return False
 
         axis_data.axis.setRange(minval, maxval)

@@ -23,6 +23,8 @@ from scrutiny.gui.core.serializable_value_set import SerializableValueSet
 from scrutiny.gui.app_settings import app_settings
 from scrutiny.gui.tools.invoker import invoke_later
 from scrutiny.gui.tools import prompt
+from scrutiny.gui.lang.lang_code import LangCode
+from scrutiny.gui.lang.translator import tr, global_translator, save_lang_preference
 
 from scrutiny.gui.dialogs.about_dialog import AboutDialog
 from scrutiny.gui.dialogs.server_sfd_manager_dialog import ServerSFDManagerDialog
@@ -87,7 +89,7 @@ class MainWindow(QMainWindow):
 
         self._logger = logging.getLogger(self.__class__.__name__)
 
-        self.setWindowTitle('Scrutiny Debugger')
+        self.setWindowTitle(tr('Scrutiny Debugger'))
         self.setGeometry(self.centered(self.INITIAL_W, self.INITIAL_H))
         self.setWindowState(Qt.WindowState.WindowMaximized)
 
@@ -113,6 +115,7 @@ class MainWindow(QMainWindow):
         self._menu_bar.signals.dashboard_recent_open.connect(self._dashboard_recent_open_click)
         self._menu_bar.signals.server_firmwares_manage_click.connect(self.show_server_sfd_manage_dialog)
         self._menu_bar.signals.server_upload_values_click.connect(self._upload_value_set_file)
+        self._menu_bar.signals.language_selected.connect(self._language_selected)
 
         self._menu_bar.set_dashboard_recents(self._dashboard.read_history())
 
@@ -137,6 +140,8 @@ class MainWindow(QMainWindow):
                 self._local_server_runner.start(port)
             invoke_later(start_local_server)
 
+        invoke_later(self._menu_bar.warm_up_menus, 500)  # Prevents lag when clicking the language menu
+
         if app_settings().auto_connect:
             invoke_later(self.start_server_manager)
 
@@ -159,9 +164,9 @@ class MainWindow(QMainWindow):
         try:
             tools.open_file_or_raise(file)
         except FileNotFoundError as e:
-            prompt.error_msgbox("File not found", f"User guide missing. Expected to be at \"{file}\"")
+            prompt.error_msgbox(tr("File not found"), tr("User guide missing. Expected to be at \"{file}\"").format(file=file))
         except Exception as e:
-            prompt.exception_msgbox(e, "Failed to open user guide", "Unexpected error while opening the manual")
+            prompt.exception_msgbox(e, tr("Failed to open user guide"), tr("Unexpected error while opening the manual"))
 
     def show_server_sfd_manage_dialog(self) -> None:
         if not self._server_sfd_manage_dialog.isVisible():
@@ -170,7 +175,7 @@ class MainWindow(QMainWindow):
     def _upload_value_set_file(self) -> None:
         filepath = prompt.get_open_filepath_from_last_save_dir(
             extension_with_dot=SerializableValueSet.DEFAULT_EXTENSION,
-            title=f"Open value set ({SerializableValueSet.DEFAULT_EXTENSION})"
+            title=tr("Open value set ({extension})").format(extension=SerializableValueSet.DEFAULT_EXTENSION)
         )
         if filepath is None:
             return
@@ -180,13 +185,25 @@ class MainWindow(QMainWindow):
             value_set = SerializableValueSet.from_file(filepath)
         except Exception as e:
             tools.log_exception(self._logger, e, "Failed to open value set file")
-            prompt.exception_msgbox(e, "Failed to open", f"Failed to open {filepath}")
+            prompt.exception_msgbox(e, tr("Failed to open"), tr("Failed to open {filepath}").format(filepath=filepath))
             return
 
         assert value_set is not None
 
         dialog = ValueImportDialog(value_set=value_set, server_manager=self._server_manager)
         dialog.exec()
+
+    def _language_selected(self, lang_code_value: str) -> None:
+        try:
+            lang_code = LangCode(lang_code_value)
+        except ValueError:
+            return
+        if lang_code == global_translator.get_language():
+            return
+        save_lang_preference(lang_code)
+        language = global_translator.get_available_languages()[lang_code]
+        message = global_translator.translate_with_lang(lang_code, "The language will be applied on the next startup.")
+        prompt.success_msgbox(language.name, message)
 
     def _update_menubar_state(self) -> None:
         self._menu_bar.update_enable_disable_state(
@@ -242,7 +259,7 @@ class MainWindow(QMainWindow):
 
     def _save_before_open_question(self) -> None:
         if self._dashboard.local_components_count() > 0:
-            require_save = prompt.yes_no_question("Do you want to save the actual dashboard?", "Save?")
+            require_save = prompt.yes_no_question(tr("Do you want to save the actual dashboard?"), tr("Save?"))
             if require_save:
                 self._dashboard.save_with_prompt()
 

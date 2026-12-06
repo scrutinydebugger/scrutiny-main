@@ -16,6 +16,7 @@ from scrutiny.gui.core.gui_math_watchable import GUIMathWatchable
 from scrutiny.gui.core.watchable_registry.fqn import FQN
 from scrutiny.gui.tools.validators import NotEmptyValidator
 from scrutiny.gui.widgets.validable_line_edit import ValidableLineEdit
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -46,18 +47,18 @@ class MathWatchableEditor(QWidget):
         self._var_to_wlineedit_map = {}
 
         self._txt_name = ValidableLineEdit(soft_validator=NotEmptyValidator())
-        self._txt_name.setPlaceholderText("Name")
+        self._txt_name.setPlaceholderText(tr("Name"))
         self._txt_expr = ValidableLineEdit(soft_validator=NotEmptyValidator())
-        self._txt_expr.setPlaceholderText("e.g. sqrt(a^2+b^2)")
+        self._txt_expr.setPlaceholderText(tr("e.g. sqrt(a^2+b^2)"))
         self._lbl_expr_validity = FeedbackLabel()
 
         name_expr_section = QWidget()
         name_expr_section_layout = QFormLayout(name_expr_section)
-        name_expr_section_layout.addRow("Name", self._txt_name)
-        name_expr_section_layout.addRow("Expression", self._txt_expr)
+        name_expr_section_layout.addRow(tr("Name"), self._txt_name)
+        name_expr_section_layout.addRow(tr("Expression"), self._txt_expr)
         name_expr_section_layout.addRow(QLabel(""), self._lbl_expr_validity)  # Empty row label causes sizing issues
 
-        self._varlist_gb = QGroupBox("Variables")
+        self._varlist_gb = QGroupBox(tr("Variables"))
         self._variable_list_form_layout = QFormLayout(self._varlist_gb)
         self._variable_list_form_layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
 
@@ -208,9 +209,9 @@ class MathWatchableEditor(QWidget):
         if len(watchable.get_expr()) == 0:
             self._lbl_expr_validity.clear()
         elif watchable.is_valid():
-            self._lbl_expr_validity.set_success("Expression is valid!")
+            self._lbl_expr_validity.set_success(tr("Expression is valid!"))
         else:
-            error = "Invalid expression"
+            error = tr("Invalid expression")
             details = watchable.get_error()
             if details is not None:
                 error += " - " + details
@@ -220,7 +221,7 @@ class MathWatchableEditor(QWidget):
     def _expr_changed_slot(self) -> None:
         self._txt_expr.validate_expect_not_wrong()
         if self._txt_expr.hasFocus() and len(self._txt_expr.text()) > 0:
-            self._lbl_expr_validity.set_info("Press Enter to validate")
+            self._lbl_expr_validity.set_info(tr("Press Enter to validate"))
         else:
             self._lbl_expr_validity.clear()
 

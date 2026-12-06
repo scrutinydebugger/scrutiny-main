@@ -16,6 +16,9 @@ from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtCore import QObject, Signal, QKeyCombination, Qt
 
 from scrutiny import sdk
+from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import Translator, tr, global_translator
+from scrutiny.gui.themes import scrutiny_get_theme
 
 from pathlib import Path
 from scrutiny.tools.typing import *
@@ -35,6 +38,7 @@ class MenuBar(QMenuBar):
         device_configure_click = Signal()
         info_about_click = Signal()
         info_user_guide_click = Signal()
+        language_selected = Signal(str)  # LangCode.value
 
     _signals: _Signals
     _action_dashboard_open: QAction
@@ -53,35 +57,50 @@ class MenuBar(QMenuBar):
     def __init__(self, ) -> None:
         super().__init__()
         self._signals = self._Signals()
-        dashboard_menu = self.addMenu('Dashboard')
-        self._action_dashboard_open = dashboard_menu.addAction("Open", QKeySequence.StandardKey.Open)
+        dashboard_menu = self.addMenu(tr('Dashboard'))
+        self._action_dashboard_open = dashboard_menu.addAction(tr("Open"), QKeySequence.StandardKey.Open)
         self._action_dashboard_open.triggered.connect(self._signals.dashboard_open_click)
 
-        self._action_dashboard_save = dashboard_menu.addAction("Save", QKeySequence.StandardKey.Save)
+        self._action_dashboard_save = dashboard_menu.addAction(tr("Save"), QKeySequence.StandardKey.Save)
         self._action_dashboard_save.triggered.connect(self._signals.dashboard_save_click)
 
-        self._action_dashboard_save_as = dashboard_menu.addAction("Save as", QKeySequence.StandardKey.SaveAs)
+        self._action_dashboard_save_as = dashboard_menu.addAction(tr("Save as"), QKeySequence.StandardKey.SaveAs)
         self._action_dashboard_save_as.triggered.connect(self._signals.dashboard_save_as_click)
 
-        self._action_dashboard_clear = dashboard_menu.addAction("Clear")
+        self._action_dashboard_clear = dashboard_menu.addAction(tr("Clear"))
         self._action_dashboard_clear.triggered.connect(self._signals.dashboard_clear_click)
 
         dashboard_menu.addSeparator()
-        self._recent_action = dashboard_menu.addAction("Recent")
+        self._recent_action = dashboard_menu.addAction(tr("Recent"))
 
-        self._server_menu = self.addMenu("Server")
-        self._action_server_manage_firmwares = self._server_menu.addAction("Manage Firmwares")
+        self._server_menu = self.addMenu(tr("Server"))
+        self._action_server_manage_firmwares = self._server_menu.addAction(tr("Manage Firmwares"))
         self._action_server_manage_firmwares.triggered.connect(self._signals.server_firmwares_manage_click)
 
         import_values_kshortcut = QKeyCombination(Qt.KeyboardModifier.ControlModifier, Qt.Key.Key_I)
-        self._action_server_upload_values = self._server_menu.addAction("Import values (.scval)", import_values_kshortcut)
+        self._action_server_upload_values = self._server_menu.addAction(tr("Import values (.scval)"), import_values_kshortcut)
         self._action_server_upload_values.triggered.connect(self._signals.server_upload_values_click)
 
-        info_menu = self.addMenu("Info")
-        self._action_info_about = info_menu.addAction("About this software")
+        info_menu = self.addMenu(tr("Info"))
+        self._action_info_about = info_menu.addAction(tr("About this software"))
         self._action_info_about.triggered.connect(self._signals.info_about_click)
-        self._action_user_guide = info_menu.addAction("User Guide")
+        self._action_user_guide = info_menu.addAction(tr("User Guide"))
         self._action_user_guide.triggered.connect(self._signals.info_user_guide_click)
+
+        active_lang = global_translator.get_language()
+        self._language_menu = self.addMenu(f"{tr('Language')} ({active_lang.value})")
+        for lang_code, language in Translator.AVAILABLE_LANGUAGES.items():
+            flag_icon = scrutiny_get_theme().load_tiny_icon(assets.Icons.get_flag_icon(lang_code))
+            action = self._language_menu.addAction(flag_icon, f"{language.name} ({lang_code.value})")
+            action.triggered.connect(functools.partial(self._language_action_triggered, lang_code.value))
+
+    def warm_up_menus(self) -> None:
+        """Force Qt to prepare menu rendering so the first real click is instant"""
+        self._language_menu.show()
+        self._language_menu.hide()
+
+    def _language_action_triggered(self, lang_code_value: str) -> None:
+        self._signals.language_selected.emit(lang_code_value)
 
     @property
     def signals(self) -> _Signals:

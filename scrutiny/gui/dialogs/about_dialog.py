@@ -19,6 +19,7 @@ import PySide6.QtCore
 import scrutiny
 from scrutiny.gui import assets
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -28,7 +29,7 @@ class AboutDialog(QDialog):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        self.setWindowTitle("About this software")
+        self.setWindowTitle(tr("About this software"))
         self.setModal(True)
         self.setMaximumWidth(200)
 
@@ -36,10 +37,10 @@ class AboutDialog(QDialog):
         logo_label = QLabel("")
         logo_label.setPixmap(logo_pixmap.scaledToWidth(400, Qt.TransformationMode.SmoothTransformation))
         lines = [
-            "Copyright (c) 2021 - Scrutiny Debugger",
-            "Developed under MIT license",
+            tr("Copyright (c) 2021 - Scrutiny Debugger"),
+            tr("Developed under MIT license"),
             "",
-            "More info at :",
+            tr("More info at:"),
             "scrutinydebugger.com",
             "github.com/scrutinydebugger"
         ]
@@ -49,7 +50,7 @@ class AboutDialog(QDialog):
         copyright_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         copyright_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
-        version_gb = QGroupBox("Versions")
+        version_gb = QGroupBox(tr("Versions"))
         version_gb.setAlignment(Qt.AlignmentFlag.AlignCenter)
         gb_layout = QFormLayout(version_gb)
         gb_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -66,12 +67,12 @@ class AboutDialog(QDialog):
             scrutiny_location = sys.argv[0]
 
         fields = [
-            ("Scrutiny location", scrutiny_location),
-            ("Scrutiny version", scrutiny.__version__),
-            ("Python version", "%d.%d.%d" % (sys.version_info.major, sys.version_info.minor, sys.version_info.micro)),
-            ("QT version", getattr(PySide6.QtCore, "__version__", "N/A")),
-            ("PySide6 version", PySide6.__version__),
-            ("GUI Theme", scrutiny_get_theme().name())
+            (tr("Scrutiny location"), scrutiny_location),
+            (tr("Scrutiny version"), scrutiny.__version__),
+            (tr("Python version"), "%d.%d.%d" % (sys.version_info.major, sys.version_info.minor, sys.version_info.micro)),
+            (tr("QT version"), getattr(PySide6.QtCore, "__version__", "N/A")),
+            (tr("PySide6 version"), PySide6.__version__),
+            (tr("GUI Theme"), scrutiny_get_theme().name())
         ]
 
         for i in range(len(fields)):

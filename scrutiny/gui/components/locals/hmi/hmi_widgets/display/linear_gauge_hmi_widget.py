@@ -26,6 +26,7 @@ from scrutiny.gui.components.locals.hmi.common.serialization import deserialize_
 from scrutiny.gui import assets
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class _Dims:
@@ -416,14 +417,14 @@ class LinearGaugeHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('val', 'Value',
+        self.declare_value_slot('val', tr('Value'),
                                 require_redraw=False,
                                 value_update_callback=self._value_update_callback,
-                                tooltip="The value controlling the cursor position")
-        self.declare_value_slot('min', 'Minimum', tooltip="Lower bound of the gauge value range")
-        self.declare_value_slot('max', 'Maximum', tooltip="Upper bound of the gauge value range")
-        self.declare_value_slot('zero', 'Zero Point',
-                                tooltip="Optional start value of the fill color (extending to the cursor position). No fill color when unset")
+                                tooltip=tr("The value controlling the cursor position"))
+        self.declare_value_slot('min', tr('Minimum'), tooltip=tr("Lower bound of the gauge value range"))
+        self.declare_value_slot('max', tr('Maximum'), tooltip=tr("Upper bound of the gauge value range"))
+        self.declare_value_slot('zero', tr('Zero Point'),
+                                tooltip=tr("Optional start value of the fill color (extending to the cursor position). No fill color when unset"))
 
         self._minval = None
         self._maxval = None
@@ -441,8 +442,8 @@ class LinearGaugeHMIWidget(BaseHMIWidget):
         self._fill_rect.set_fill_color(fill_color)
 
         self._cmb_overflow_behavior = QComboBox()
-        self._cmb_overflow_behavior.addItem("Clip", GaugeOverflowBehavior.CLIP)
-        self._cmb_overflow_behavior.addItem("No value", GaugeOverflowBehavior.NO_VALUE)
+        self._cmb_overflow_behavior.addItem(tr("Clip"), GaugeOverflowBehavior.CLIP)
+        self._cmb_overflow_behavior.addItem(tr("No value"), GaugeOverflowBehavior.NO_VALUE)
 
         self._chk_inverted_axis = QCheckBox()
 
@@ -475,10 +476,10 @@ class LinearGaugeHMIWidget(BaseHMIWidget):
         self._label_format_config_widget.apply_config(NumberFormattingConfig(decimals=1, eng_notation=True))
 
         self._config_widget = QWidget()
-        gb_behavior = QGroupBox("Behavior")
-        gb_rendering = QGroupBox("Rendering")
-        gb_label = QGroupBox("Labels")
-        gb_colors = QGroupBox("Colors")
+        gb_behavior = QGroupBox(tr("Behavior"))
+        gb_rendering = QGroupBox(tr("Rendering"))
+        gb_label = QGroupBox(tr("Labels"))
+        gb_colors = QGroupBox(tr("Colors"))
         layout = QVBoxLayout(self._config_widget)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(gb_behavior)
@@ -487,20 +488,20 @@ class LinearGaugeHMIWidget(BaseHMIWidget):
         layout.addWidget(gb_colors)
 
         gb_behavior_layout = TooltipFormLayout(gb_behavior)
-        gb_behavior_layout.add_row_tooltip("Overflow", self._cmb_overflow_behavior,
-                                           tooltip="How to handle an overflow condition (when the value is outside of the min/max range)")
-        gb_behavior_layout.add_row_tooltip("Inverted", self._chk_inverted_axis,
-                                           tooltip="Invert the minimum and maximum position, making the cursor move downward with an increasing value")
+        gb_behavior_layout.add_row_tooltip(tr("Overflow"), self._cmb_overflow_behavior,
+                                           tooltip=tr("How to handle an overflow condition (when the value is outside of the min/max range)"))
+        gb_behavior_layout.add_row_tooltip(tr("Inverted"), self._chk_inverted_axis,
+                                           tooltip=tr("Invert the minimum and maximum position, making the cursor move downward with an increasing value"))
 
         gb_rendering_layout = TooltipFormLayout(gb_rendering)
-        gb_rendering_layout.add_row_tooltip("Gauge Width", self._sld_gauge_width,
-                                            tooltip="A unitless value controlling the ratio between the gauge width itself and the label zone width")
-        gb_rendering_layout.add_row_tooltip("Label Size", self._sld_label_size,
-                                            tooltip="A unitless value controlling the relative size of the labels")
-        gb_rendering_layout.add_row_tooltip("Major Ticks", self._spn_major_ticks,
-                                            tooltip="Number of major tick marks (with a label) to draw")
-        gb_rendering_layout.add_row_tooltip("Minor Ticks", self._spn_minor_ticks,
-                                            tooltip="Number of minor tick marks (without labels) to draw")
+        gb_rendering_layout.add_row_tooltip(tr("Gauge Width"), self._sld_gauge_width,
+                                            tooltip=tr("A unitless value controlling the ratio between the gauge width itself and the label zone width"))
+        gb_rendering_layout.add_row_tooltip(tr("Label Size"), self._sld_label_size,
+                                            tooltip=tr("A unitless value controlling the relative size of the labels"))
+        gb_rendering_layout.add_row_tooltip(tr("Major Ticks"), self._spn_major_ticks,
+                                            tooltip=tr("Number of major tick marks (with a label) to draw"))
+        gb_rendering_layout.add_row_tooltip(tr("Minor Ticks"), self._spn_minor_ticks,
+                                            tooltip=tr("Number of minor tick marks (without labels) to draw"))
 
         gb_label_layout = QVBoxLayout(gb_label)
         gb_label_layout.addWidget(self._label_format_config_widget)

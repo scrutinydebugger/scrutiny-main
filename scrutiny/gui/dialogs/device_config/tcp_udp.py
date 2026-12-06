@@ -19,6 +19,7 @@ from scrutiny.gui.tools.validators import IpPortValidator, NotEmptyValidator
 from scrutiny.gui.dialogs.device_config.base_config_pane import BaseConfigPane
 from scrutiny.tools.typing import *
 from scrutiny import tools
+from scrutiny.gui.lang.translator import tr
 
 
 class IPConfigPane(BaseConfigPane):
@@ -31,8 +32,8 @@ class IPConfigPane(BaseConfigPane):
         form_layout = QFormLayout(self)
         form_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
 
-        hostname_label = QLabel("Hostname: ")
-        port_label = QLabel("Port: ")
+        hostname_label = QLabel(tr("Hostname: "))
+        port_label = QLabel(tr("Port: "))
         self._hostname_textbox = ValidableLineEdit(soft_validator=NotEmptyValidator())
         self._port_textbox = IntValidableLineEdit(hard_validator=QIntValidator(0, 0xFFFF), soft_validator=IpPortValidator())
 

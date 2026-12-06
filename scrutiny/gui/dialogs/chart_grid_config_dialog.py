@@ -17,6 +17,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtCore import Qt
 from scrutiny.gui.widgets.base_chart import SingleTypeGridConfiguration, GridConfiguration
 from scrutiny.gui.themes import scrutiny_get_theme
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 
@@ -39,7 +40,7 @@ class _ColorButton(QWidget):
         self._update_appearance()
 
     def _open_color_dialog(self) -> None:
-        new_color = QColorDialog.getColor(self._color, self, "Select Color")
+        new_color = QColorDialog.getColor(self._color, self, tr("Select Color"))
         if new_color.isValid():
             self._color = new_color
             self._update_appearance()
@@ -86,20 +87,20 @@ class _SingleTypeGridConfigWidget(QGroupBox):
 
         self._cmb_line_style = QComboBox()
 
-        self._cmb_line_style.addItem("Solid", Qt.PenStyle.SolidLine)
-        self._cmb_line_style.addItem("Dash", Qt.PenStyle.DashLine)
-        self._cmb_line_style.addItem("Dot", Qt.PenStyle.DotLine)
+        self._cmb_line_style.addItem(tr("Solid"), Qt.PenStyle.SolidLine)
+        self._cmb_line_style.addItem(tr("Dash"), Qt.PenStyle.DashLine)
+        self._cmb_line_style.addItem(tr("Dot"), Qt.PenStyle.DotLine)
 
         self._spn_line_width = QSpinBox()
         self._spn_line_width.setMinimum(0)
         self._spn_line_width.setMaximum(10)
 
         form = QFormLayout(self)
-        form.addRow("Visible:", self._chk_visible)
-        form.addRow("Tick Count:", self._spn_tick_count)
-        form.addRow("Line Color:", self._btn_color)
-        form.addRow("Line Style:", self._cmb_line_style)
-        form.addRow("Line Width:", self._spn_line_width)
+        form.addRow(tr("Visible:"), self._chk_visible)
+        form.addRow(tr("Tick Count:"), self._spn_tick_count)
+        form.addRow(tr("Line Color:"), self._btn_color)
+        form.addRow(tr("Line Style:"), self._cmb_line_style)
+        form.addRow(tr("Line Width:"), self._spn_line_width)
 
         self._chk_visible.checkStateChanged.connect(self._chk_visible_state_changed_slot)
 
@@ -170,7 +171,7 @@ class GridConfigDialog(QDialog):
 
         self._config = config   # Immutable
 
-        self.setWindowTitle("Grid Configuration")
+        self.setWindowTitle(tr("Grid Configuration"))
         self.setModal(True)
         self.setWindowFlags(
             Qt.WindowType.WindowCloseButtonHint
@@ -179,11 +180,11 @@ class GridConfigDialog(QDialog):
         )
 
         # --- Grid groups ---
-        self._major_grid_widget = _SingleTypeGridConfigWidget("Major Grid", self)
-        self._minor_grid_widget = _SingleTypeGridConfigWidget("Minor Grid", self)
+        self._major_grid_widget = _SingleTypeGridConfigWidget(tr("Major Grid"), self)
+        self._minor_grid_widget = _SingleTypeGridConfigWidget(tr("Minor Grid"), self)
 
         # --- Button row ---
-        self._btn_reset = QPushButton("Reset to Defaults", self)
+        self._btn_reset = QPushButton(tr("Reset to Defaults"), self)
         self._buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
 
         btn_row = QWidget()

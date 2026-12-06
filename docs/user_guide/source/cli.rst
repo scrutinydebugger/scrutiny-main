@@ -477,6 +477,11 @@ This command supports several options
     Define the QT theme to use. The ``default`` theme refers to the native Qt theme used in a vanilla application.
     Scrutiny uses the Fusion theme as the default value for this parameter, as it is portable and works consistently across Linux, macOS, and Windows.
 
+\-\-lang
+    Set the GUI language. Supported values are: ``en`` (English), ``fr`` (French), ``zh_CN`` (Chinese Simplified), ``zh_TW`` (Chinese Traditional),
+    ``hi`` (Hindi), ``de`` (German), ``es`` (Spanish), ``ja`` (Japanese), ``ko`` (Korean), ``pt_BR`` (Portuguese), ``ru`` (Russian), ``it`` (Italian), ``pl`` (Polish).
+    When not specified, the GUI uses the last language selected, or the system language if none has ever been selected. Defaults to English if not available.
+
 As an example, the GUI can be launched with the following option to start already connected to a local server:
 
 .. code-block:: bash

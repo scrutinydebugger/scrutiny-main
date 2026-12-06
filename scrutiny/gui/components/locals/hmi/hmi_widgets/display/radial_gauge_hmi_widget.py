@@ -29,6 +29,7 @@ from scrutiny.gui.components.locals.hmi.common.hit_zones import EllipseHitZone
 from scrutiny.gui import assets
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class _Dims:
@@ -159,9 +160,9 @@ class RadialGaugeHMIWidget(BaseHMIWidget):
 
     def __init__(self, app: AbstractComponentAppInterface) -> None:
         super().__init__(app)
-        self.declare_value_slot('val', 'Value', require_redraw=False, value_update_callback=self._value_update_callback)
-        self.declare_value_slot('min', 'Minimum')
-        self.declare_value_slot('max', 'Maximum')
+        self.declare_value_slot('val', tr('Value'), require_redraw=False, value_update_callback=self._value_update_callback)
+        self.declare_value_slot('min', tr('Minimum'))
+        self.declare_value_slot('max', tr('Maximum'))
 
         self._minval = None
         self._maxval = None
@@ -174,8 +175,8 @@ class RadialGaugeHMIWidget(BaseHMIWidget):
         self._pointer.setPos(0, 0)
 
         self._cmb_overflow_behavior = QComboBox()
-        self._cmb_overflow_behavior.addItem("Clip", GaugeOverflowBehavior.CLIP)
-        self._cmb_overflow_behavior.addItem("No value", GaugeOverflowBehavior.NO_VALUE)
+        self._cmb_overflow_behavior.addItem(tr("Clip"), GaugeOverflowBehavior.CLIP)
+        self._cmb_overflow_behavior.addItem(tr("No value"), GaugeOverflowBehavior.NO_VALUE)
 
         self._spn_major_ticks = QSpinBox()
         self._spn_major_ticks.setMinimum(0)
@@ -197,9 +198,9 @@ class RadialGaugeHMIWidget(BaseHMIWidget):
         self._sld_label_size.setTickInterval(5)
 
         self._config_widget = QWidget()
-        gb_text_display = QGroupBox("Text Display")
-        gb_rendering = QGroupBox("Rendering")
-        gb_colors = QGroupBox("Colors")
+        gb_text_display = QGroupBox(tr("Text Display"))
+        gb_rendering = QGroupBox(tr("Rendering"))
+        gb_colors = QGroupBox(tr("Colors"))
         layout = QVBoxLayout(self._config_widget)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(gb_rendering)
@@ -207,14 +208,14 @@ class RadialGaugeHMIWidget(BaseHMIWidget):
         layout.addWidget(gb_colors)
 
         gb_rendering_layout = TooltipFormLayout(gb_rendering)
-        gb_rendering_layout.add_row_tooltip("Overflow", self._cmb_overflow_behavior,
-                                            tooltip="How to handle an overflow condition (when the value is outside of the min/max range)")
-        gb_rendering_layout.add_row_tooltip("Label Size", self._sld_label_size,
-                                            tooltip="A unitless value controlling the relative size of the labels")
-        gb_rendering_layout.add_row_tooltip("Major Ticks", self._spn_major_ticks,
-                                            tooltip="Number of major tick marks (with a label) to draw")
-        gb_rendering_layout.add_row_tooltip("Minor Ticks", self._spn_minor_ticks,
-                                            tooltip="Number of minor tick marks (without labels) to draw")
+        gb_rendering_layout.add_row_tooltip(tr("Overflow"), self._cmb_overflow_behavior,
+                                            tooltip=tr("How to handle an overflow condition (when the value is outside of the min/max range)"))
+        gb_rendering_layout.add_row_tooltip(tr("Label Size"), self._sld_label_size,
+                                            tooltip=tr("A unitless value controlling the relative size of the labels"))
+        gb_rendering_layout.add_row_tooltip(tr("Major Ticks"), self._spn_major_ticks,
+                                            tooltip=tr("Number of major tick marks (with a label) to draw"))
+        gb_rendering_layout.add_row_tooltip(tr("Minor Ticks"), self._spn_minor_ticks,
+                                            tooltip=tr("Number of minor tick marks (without labels) to draw"))
 
         gb_text_display_layout = QVBoxLayout(gb_text_display)
         gb_text_display_layout.addWidget(self._numerical_display.get_number_format_config_widget())
@@ -263,7 +264,7 @@ class RadialGaugeHMIWidget(BaseHMIWidget):
     def _process_new_val(self, val: Optional[Union[bool, int, float]]) -> None:
         """Update the value of the gauge by setting the pointer and the text display"""
         if val is None:
-            self._numerical_display.set_val("N/A")
+            self._numerical_display.set_val(tr("N/A"))
             self._numerical_display.set_alignment(Qt.AlignmentFlag.AlignCenter)
         else:
             self._numerical_display.set_val(val)

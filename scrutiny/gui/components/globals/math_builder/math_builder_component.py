@@ -24,6 +24,7 @@ from scrutiny.gui.components.globals.math_builder.math_watchable_editor import M
 from scrutiny.gui.widgets.watchable_tree import FolderStandardItem
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui.tools import prompt
+from scrutiny.gui.lang.translator import tr
 from scrutiny.gui import assets
 from scrutiny import tools
 from scrutiny.tools import validation
@@ -129,16 +130,16 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
         self._signals_connected = []
         self._math_tree = MathTreeView(self.app.watchable_registry)
         self._editor = MathWatchableEditor()
-        self._btn_new = QPushButton("New")
+        self._btn_new = QPushButton(tr("New"))
         self._btn_new.setEnabled(True)
-        self._btn_edit = QPushButton("Edit")
+        self._btn_edit = QPushButton(tr("Edit"))
         self._btn_edit.setEnabled(False)
-        self._btn_commit = QPushButton("Commit")
+        self._btn_commit = QPushButton(tr("Commit"))
         self._btn_commit.setEnabled(False)
-        self._btn_close = QPushButton("Discard")
+        self._btn_close = QPushButton(tr("Discard"))
         self._btn_close.setEnabled(True)
-        self._btn_import = QPushButton("Reload from file")
-        self._btn_export = QPushButton("Export to file")
+        self._btn_import = QPushButton(tr("Reload from file"))
+        self._btn_export = QPushButton(tr("Export to file"))
         self._btn_export.setEnabled(False)
         self._splitter = QSplitter(Qt.Orientation.Vertical)
         self._splitter.setContentsMargins(0, 0, 0, 0)
@@ -171,7 +172,7 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
         upper_part_layout.addWidget(self._math_tree)
         upper_part_layout.addWidget(upper_button_container)
 
-        lower_part = QGroupBox("Editor")
+        lower_part = QGroupBox(tr("Editor"))
         lower_part_layout = QVBoxLayout(lower_part)
         lower_part_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
@@ -225,7 +226,7 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
         return not reload_stats.has_error
 
     def export_math_to_file(self) -> None:
-        filepath = prompt.get_save_filepath_from_last_save_dir(MATH_EXPORT_FILE_EXT, "Export math expression")
+        filepath = prompt.get_save_filepath_from_last_save_dir(MATH_EXPORT_FILE_EXT, tr("Export math expression"))
         if filepath is None:
             return
 
@@ -234,10 +235,10 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
             with open(filepath, 'wb') as f:
                 f.write(json.dumps(math_export_data).encode('utf8'))
         except Exception as e:
-            prompt.exception_msgbox(e, "Failed", "Failed to export the math expressions")
+            prompt.exception_msgbox(e, tr("Failed"), tr("Failed to export the math expressions"))
 
     def import_math_from_file(self) -> None:
-        filepath = prompt.get_open_filepath_from_last_save_dir(MATH_EXPORT_FILE_EXT, "Import math expression")
+        filepath = prompt.get_open_filepath_from_last_save_dir(MATH_EXPORT_FILE_EXT, tr("Import math expression"))
         if filepath is None:
             return
 
@@ -246,13 +247,13 @@ class MathBuilderComponent(ScrutinyGUIBaseGlobalComponent):
                 math_def = cast(State.MathDefinition, json.loads(f.read().decode('utf8')))
             stats = self._load_math_expressions_additive(math_def)
             if not stats.has_error:
-                prompt.success_msgbox("Success", f"Successfully loaded {stats.total} math expressions")
+                prompt.success_msgbox(tr("Success"), tr("Successfully loaded {total} math expressions").format(total=stats.total))
             else:
                 prompt.success_msgbox(
-                    "Problem", f"Reloaded {stats.total - stats.fail_count} / {stats.total} math expressions. Some error were encountered while parsing the file.")
+                    tr("Problem"), tr("Reloaded {loaded} / {total} math expressions. Some errors were encountered while parsing the file.").format(loaded=stats.total - stats.fail_count, total=stats.total))
 
         except Exception as e:
-            prompt.exception_msgbox(e, "Failed", "Failed to import the math expressions")
+            prompt.exception_msgbox(e, tr("Failed"), tr("Failed to import the math expressions"))
 
 
 # end region

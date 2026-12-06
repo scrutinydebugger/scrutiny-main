@@ -28,6 +28,7 @@ from scrutiny.gui.components.locals.watch.watch_tree_model import (
     SERIALIZATION_CUSTOM_DATA_NUMERIC_FORMAT_KEY)
 from scrutiny.gui.dialogs.value_export_dialog import ValueExportDialog
 from scrutiny.gui.tools import prompt
+from scrutiny.gui.lang.translator import tr
 from scrutiny.gui.app_settings import app_settings
 from scrutiny import tools
 
@@ -496,11 +497,11 @@ class WatchComponent(ScrutinyGUIBaseLocalComponent):
     def _export_values_slot(self, watchable_item_list: List[WatchableStandardItem]) -> None:
         fqn_list = [watchable_item.fqn for watchable_item in watchable_item_list if watchable_item.node_type.is_server_node()]
         if len(fqn_list) == 0:
-            prompt.error_msgbox(title="No values to save", message="There is no watchable values to save in this selection")
+            prompt.error_msgbox(title=tr("No values to save"), message=tr("There is no watchable values to save in this selection"))
             return
 
         if len(fqn_list) == 0:
-            prompt.error_msgbox("Nothing to export", "There is nothing to export in this selection.")
+            prompt.error_msgbox(tr("Nothing to export"), tr("There is nothing to export in this selection."))
 
         export_dialog = ValueExportDialog(
             watchable_registry=self.app.watchable_registry,
@@ -511,7 +512,7 @@ class WatchComponent(ScrutinyGUIBaseLocalComponent):
             value_set = export_dialog.get_value_set()
             filepath = prompt.get_save_filepath_from_last_save_dir(
                 extension_with_dot=SerializableValueSet.DEFAULT_EXTENSION,
-                title="Export values"
+                title=tr("Export values")
             )
 
             if filepath is not None:

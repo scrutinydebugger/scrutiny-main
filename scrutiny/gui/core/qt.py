@@ -10,15 +10,16 @@
 __all__ = ['make_qt_app', 'cleanup_qt_app']
 
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QLocale, QLibraryInfo
+from PySide6.QtCore import QLocale, QLibraryInfo, QTranslator
 from scrutiny.gui.core.threads import QT_THREAD_NAME
+from scrutiny.gui.lang.lang_code import LangCode
 from scrutiny.tools.thread_enforcer import register_thread
 from scrutiny.gui.tools.invoker import CrossThreadInvoker
 from scrutiny.tools.typing import *
 import os
 
 
-def make_qt_app(args: List[str]) -> QApplication:
+def make_qt_app(args: List[str], lang: LangCode = LangCode.English) -> QApplication:
     register_thread(QT_THREAD_NAME)
     loc = QLocale.c()   # Forces C-style environment. Decimal points are "."
     # Prevent showing/interpreting commas as group separator
@@ -35,6 +36,12 @@ def make_qt_app(args: List[str]) -> QApplication:
     app = QApplication(args)
     app.aboutToQuit.connect(cleanup_qt_app)
     CrossThreadInvoker.init()
+
+    # Load Qt's built-in translations for native dialogs (color picker, file dialog, etc.)
+    qt_translator = QTranslator(app)
+    translations_path = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    qt_translator.load(f"qtbase_{lang.value}", translations_path)
+    app.installTranslator(qt_translator)
 
     return app
 

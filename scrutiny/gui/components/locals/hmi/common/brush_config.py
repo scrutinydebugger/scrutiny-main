@@ -18,6 +18,7 @@ from scrutiny.gui.widgets.tooltip_form_layout import TooltipFormLayout
 
 from scrutiny import tools
 from scrutiny.tools.typing import *
+from scrutiny.gui.lang.translator import tr
 
 
 class BrushConfigStateDict(TypedDict):
@@ -51,11 +52,11 @@ class BrushConfigWidget(QWidget):
 
         self._cmb_style = QComboBox()
         for label, style in self._BRUSH_STYLES.items():
-            self._cmb_style.addItem(label, style)
+            self._cmb_style.addItem(tr(label), style)
 
         form = TooltipFormLayout(self)
-        form.add_row_tooltip("Color:", self._btn_color, "Fill color")
-        form.add_row_tooltip("Fill:", self._cmb_style, "Fill style")
+        form.add_row_tooltip(tr("Color:"), self._btn_color, tr("Fill color"))
+        form.add_row_tooltip(tr("Fill:"), self._cmb_style, tr("Fill style"))
 
         self._cmb_style.currentIndexChanged.connect(self._signals.changed)
         self._btn_color.signals.changed.connect(self._signals.changed)

@@ -34,6 +34,7 @@ from scrutiny.gui.widgets.feedback_label import FeedbackLabel
 from scrutiny.gui.themes import scrutiny_get_theme
 from scrutiny.gui import assets
 from scrutiny.gui.widgets import mixins as gui_mixins
+from scrutiny.gui.lang.translator import tr
 
 from scrutiny.tools.typing import *
 from scrutiny import tools
@@ -76,16 +77,16 @@ class StatusItem(QTableWidgetItem):
 
         if status == ValueDownloadResult.NotAvailable:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Error))
-            self.setText(f"Value not available")
+            self.setText(tr("Value not available"))
         elif status == ValueDownloadResult.TimedOut:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Error))
-            self.setText(f"Timed out")
+            self.setText(tr("Timed out"))
         elif status == ValueDownloadResult.CancelledByUser:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Error))
-            self.setText(f"Cancelled")
+            self.setText(tr("Cancelled"))
         elif status == ValueDownloadResult.Received:
             self.setIcon(scrutiny_get_theme().load_tiny_icon(assets.Icons.Success))
-            self.setText(f"Received")
+            self.setText(tr("Received"))
 
 
 class PathItem(QTableWidgetItem):
@@ -114,7 +115,7 @@ class ResultTableWidget(QTableWidget):
         super().__init__()
         self._logger = logger
         self.setColumnCount(2)
-        self.setHorizontalHeaderLabels(["Element", "Status"])
+        self.setHorizontalHeaderLabels([tr("Element"), tr("Status")])
         self.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)
@@ -516,8 +517,8 @@ class ValueExportDialog(QDialog):
         self._result_table = ResultTableWidget(self._logger)
         self._logic.signals.result_gotten.connect(self._process_new_result)
 
-        self._btn_cancel = QPushButton("Cancel")
-        self._btn_stop_save = QPushButton("Stop")
+        self._btn_cancel = QPushButton(tr("Cancel"))
+        self._btn_stop_save = QPushButton(tr("Stop"))
         self._lbl_count_received = QLabel()
         self._lbl_timedout_count = QLabel()
         self._lbl_unavailable_count = QLabel()
@@ -537,16 +538,16 @@ class ValueExportDialog(QDialog):
         btn_container_layout.setContentsMargins(0, 0, 0, 0)
         btn_container_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
 
-        gb_result = QGroupBox("Failures")
+        gb_result = QGroupBox(tr("Failures"))
         gb_result_layout = QVBoxLayout(gb_result)
         gb_result_layout.addWidget(self._result_table)
 
-        gb_stat_label_container = QGroupBox("Stats")
+        gb_stat_label_container = QGroupBox(tr("Stats"))
         gb_stat_label_container_layout = QFormLayout(gb_stat_label_container)
-        gb_stat_label_container_layout.addRow("Received", self._lbl_count_received)
-        gb_stat_label_container_layout.addRow("Timed Out", self._lbl_timedout_count)
-        gb_stat_label_container_layout.addRow("Unavailable", self._lbl_unavailable_count)
-        gb_stat_label_container_layout.addRow("Total", self._lbl_count_total)
+        gb_stat_label_container_layout.addRow(tr("Received"), self._lbl_count_received)
+        gb_stat_label_container_layout.addRow(tr("Timed Out"), self._lbl_timedout_count)
+        gb_stat_label_container_layout.addRow(tr("Unavailable"), self._lbl_unavailable_count)
+        gb_stat_label_container_layout.addRow(tr("Total"), self._lbl_count_total)
 
         layout = QVBoxLayout(self)
         layout.addWidget(gb_result)
@@ -579,7 +580,7 @@ class ValueExportDialog(QDialog):
         if not self._finished_processed:
             if self._logic.is_finished():
                 self._btn_stop_save.clicked.disconnect(self._logic.stop)
-                self._btn_stop_save.setText("Save")
+                self._btn_stop_save.setText(tr("Save"))
                 self._btn_stop_save.clicked.connect(self._btn_save_slot)
                 self._finished_processed = True
 
@@ -588,10 +589,10 @@ class ValueExportDialog(QDialog):
         self._update_btn_stop_save()
 
         if self._logic.count_received() == 0:
-            self._feedback_label.set_error("No values could be fetched")
+            self._feedback_label.set_error(tr("No values could be fetched"))
             self._btn_stop_save.setDisabled(True)
         elif self._logic.count_received() != self._logic.count_total():
-            self._feedback_label.set_warning("Not all values were received")
+            self._feedback_label.set_warning(tr("Not all values were received"))
         else:
             # self._logic.count_received() == self._logic.count_total()
             self.accept()
