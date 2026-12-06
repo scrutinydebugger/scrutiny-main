@@ -24,9 +24,9 @@ DEFAULT_LANG = LangCode.English
 
 # Locales that need a full match (language + region) because multiple LangCode entries share the same language prefix
 _FULL_LOCALE_MAP: Dict[str, LangCode] = {
-    'zh_CN': LangCode.ChineseSimplified,
-    'zh_TW': LangCode.ChineseTraditional,
-    'pt_BR': LangCode.PortugueseBrazil,
+    'zh_cn': LangCode.ChineseSimplified,
+    'zh_tw': LangCode.ChineseTraditional,
+    'pt_br': LangCode.PortugueseBrazil,
 }
 
 # Locales that can be matched by the 2-letter language prefix alone
@@ -42,28 +42,6 @@ _PREFIX_MAP: Dict[str, LangCode] = {
     'it': LangCode.Italian,
     'pl': LangCode.Polish,
 }
-
-
-def _get_os_display_language() -> Optional[str]:
-    """Returns the OS UI language as a locale string like 'en_US' or 'fr', or None on failure."""
-    try:
-        if sys.platform == 'win32':
-            import ctypes
-            import locale
-            lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-            return locale.windows_locale.get(lcid)
-        else:
-            # LANGUAGE can contain a priority list like "fr:en". Take the first entry.
-            lang = os.environ.get('LANGUAGE', '').split(':')[0]
-            if lang:
-                return lang
-            lang = os.environ.get('LANG', '')
-            if lang:
-                # Strip encoding suffix like ".UTF-8"
-                return lang.split('.')[0]
-            return None
-    except Exception:
-        return None
 
 
 @dataclass
@@ -152,16 +130,34 @@ class Translator:
 
     @staticmethod
     def get_system_lang() -> Optional[LangCode]:
-        system_locale = _get_os_display_language()
-        if system_locale is None:
+        system_lang_str: Optional[str] = None
+        try:
+            if sys.platform == 'win32':
+                import ctypes
+                import locale
+                lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+                system_lang_str = locale.windows_locale.get(lcid)
+            else:
+                # LANGUAGE can contain a priority list like "fr:en". Take the first entry.
+                lang = os.environ.get('LANGUAGE', '').split(':')[0]
+                if lang:
+                    system_lang_str = lang
+                else:
+                    lang = os.environ.get('LANG', '')
+                    if lang:
+                        system_lang_str = lang.split('.')[0]
+        except Exception:
+            pass
+
+        if system_lang_str is None:
             return None
 
-        system_locale = system_locale.replace('-', '_')
-        lang_code = _FULL_LOCALE_MAP.get(system_locale)
+        system_lang_str = system_lang_str.replace('-', '_').lower()
+        lang_code = _FULL_LOCALE_MAP.get(system_lang_str)
         if lang_code is not None:
             return lang_code
 
-        prefix = system_locale[:2]
+        prefix = system_lang_str[:2]
         return _PREFIX_MAP.get(prefix)
 
 
