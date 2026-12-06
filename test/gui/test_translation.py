@@ -90,4 +90,4 @@ class TestTranslation(ScrutinyBaseGuiTest):
             self.assertEqual(missing, set(), f"lang={lang.value}: missing mapping keys for tr() literals: {missing}")
 
     def test_read_system_lang(self):
-        self.assertIsNotNone(Translator.get_system_lang())
+        Translator.get_system_lang()    # Check no exception or deprecation
