@@ -12,6 +12,7 @@ __all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', '
 import logging
 import importlib
 import os
+import re
 import sys
 from dataclasses import dataclass
 
@@ -26,6 +27,8 @@ DEFAULT_LANG = LangCode.English
 _FULL_LOCALE_MAP: Dict[str, LangCode] = {
     'zh_cn': LangCode.ChineseSimplified,
     'zh_tw': LangCode.ChineseTraditional,
+    'zh_hans': LangCode.ChineseSimplified,   # macOS BCP 47 script subtag
+    'zh_hant': LangCode.ChineseTraditional,  # macOS BCP 47 script subtag
     'pt_br': LangCode.PortugueseBrazil,
 }
 
@@ -141,11 +144,9 @@ class Translator:
                 import subprocess
                 result = subprocess.run(['defaults', 'read', '-g', 'AppleLanguages'], capture_output=True, text=True)
                 if result.returncode == 0:
-                    for line in result.stdout.splitlines():
-                        line = line.strip().strip('",')
-                        if line and not line.startswith('(') and not line.startswith(')'):
-                            system_lang_str = line
-                            break
+                    match = re.search(r'[a-zA-Z]{2,}(?:[-_][a-zA-Z]+)*', result.stdout)
+                    if match:
+                        system_lang_str = match.group(0)
             else:
                 # GNU gettext resolution order for UI language
                 for var in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
