@@ -178,9 +178,9 @@ class Icons(enum.Enum):
             LangCode.Italian: Icons.FlagIt,
             LangCode.Japanese: Icons.FlagJa,
             LangCode.Korean: Icons.FlagKo,
-            LangCode.Portuguese: Icons.FlagPtBR,
+            LangCode.PortugueseBrazil: Icons.FlagPtBR,
             LangCode.Russian: Icons.FlagRu,
-            LangCode.Chinese: Icons.FlagZhCN,
+            LangCode.ChineseSimplified: Icons.FlagZhCN,
             LangCode.ChineseTraditional: Icons.FlagZhTW,
             LangCode.Polish: Icons.FlagPl,
         }

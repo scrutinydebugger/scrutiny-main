@@ -9,6 +9,7 @@
 
 __all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
 
+import locale
 import logging
 import importlib
 from dataclasses import dataclass
@@ -19,6 +20,27 @@ from scrutiny.gui.core.persistent_data import gui_persistent_data
 
 
 DEFAULT_LANG = LangCode.English
+
+# Locales that need a full match (language + region) because multiple LangCode entries share the same language prefix
+_FULL_LOCALE_MAP: Dict[str, LangCode] = {
+    'zh_CN': LangCode.ChineseSimplified,
+    'zh_TW': LangCode.ChineseTraditional,
+    'pt_BR': LangCode.PortugueseBrazil,
+}
+
+# Locales that can be matched by the 2-letter language prefix alone
+_PREFIX_MAP: Dict[str, LangCode] = {
+    'en': LangCode.English,
+    'fr': LangCode.French,
+    'hi': LangCode.Hindi,
+    'de': LangCode.German,
+    'es': LangCode.Spanish,
+    'ja': LangCode.Japanese,
+    'ko': LangCode.Korean,
+    'ru': LangCode.Russian,
+    'it': LangCode.Italian,
+    'pl': LangCode.Polish,
+}
 
 
 @dataclass
@@ -32,16 +54,16 @@ class Translator:
 
     AVAILABLE_LANGUAGES = {
         LangCode.English: Language(LangCode.English, "English"),
-        LangCode.French: Language(LangCode.French, "Fran\u00e7ais"),
-        LangCode.Chinese: Language(LangCode.Chinese, "\u7b80\u4f53\u4e2d\u6587"),
-        LangCode.ChineseTraditional: Language(LangCode.ChineseTraditional, "\u7e41\u9ad4\u4e2d\u6587"),
-        LangCode.Hindi: Language(LangCode.Hindi, "\u0939\u093f\u0928\u094d\u0926\u0940"),
+        LangCode.French: Language(LangCode.French, "Français"),
+        LangCode.ChineseSimplified: Language(LangCode.ChineseSimplified, "简体中文"),
+        LangCode.ChineseTraditional: Language(LangCode.ChineseTraditional, "繁體中文"),
+        LangCode.Hindi: Language(LangCode.Hindi, "हिन्दी"),
         LangCode.German: Language(LangCode.German, "Deutsch"),
-        LangCode.Spanish: Language(LangCode.Spanish, "Espa\u00f1ol"),
-        LangCode.Japanese: Language(LangCode.Japanese, "\u65e5\u672c\u8a9e"),
-        LangCode.Korean: Language(LangCode.Korean, "\ud55c\uad6d\uc5b4"),
-        LangCode.Portuguese: Language(LangCode.Portuguese, "Portugu\u00eas (Brasil)"),
-        LangCode.Russian: Language(LangCode.Russian, "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
+        LangCode.Spanish: Language(LangCode.Spanish, "Español"),
+        LangCode.Japanese: Language(LangCode.Japanese, "日本語"),
+        LangCode.Korean: Language(LangCode.Korean, "한국어"),
+        LangCode.PortugueseBrazil: Language(LangCode.PortugueseBrazil, "Português (Brasil)"),
+        LangCode.Russian: Language(LangCode.Russian, "Русский"),
         LangCode.Italian: Language(LangCode.Italian, "Italiano"),
         LangCode.Polish: Language(LangCode.Polish, "Polski"),
     }
@@ -105,15 +127,40 @@ class Translator:
     def get_active_mapping(self) -> Dict[str, str]:
         return self._lang_mapping.copy()
 
+    @staticmethod
+    def get_system_lang() -> Optional[LangCode]:
+        try:
+            system_locale = locale.getdefaultlocale()[0]
+        except Exception:
+            return None
 
-def _load_lang_from_storage() -> LangCode:
+        if system_locale is None:
+            return None
+
+        system_locale = system_locale.replace('-', '_')
+        lang_code = _FULL_LOCALE_MAP.get(system_locale)
+        if lang_code is not None:
+            return lang_code
+
+        prefix = system_locale[:2]
+        return _PREFIX_MAP.get(prefix)
+
+
+def _select_language() -> LangCode:
     try:
-        return LangCode(gui_persistent_data.global_namespace().get_str(Translator.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
+        stored = gui_persistent_data.global_namespace().get(Translator.PERSISTENT_DATA_KEY)
+        if isinstance(stored, str):
+            return LangCode(stored)
     except Exception:
-        return DEFAULT_LANG
+        pass
+
+    system_lang = Translator.get_system_lang()
+    if system_lang is not None:
+        return system_lang
+    return DEFAULT_LANG
 
 
-global_translator = Translator(_load_lang_from_storage())
+global_translator = Translator(_select_language())
 
 
 def tr(key: str) -> str:
