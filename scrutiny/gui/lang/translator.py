@@ -34,6 +34,7 @@ class Translator:
         LangCode.English: Language(LangCode.English, "English"),
         LangCode.French: Language(LangCode.French, "Fran\u00e7ais"),
         LangCode.Chinese: Language(LangCode.Chinese, "\u7b80\u4f53\u4e2d\u6587"),
+        LangCode.ChineseTraditional: Language(LangCode.ChineseTraditional, "\u7e41\u9ad4\u4e2d\u6587"),
         LangCode.Hindi: Language(LangCode.Hindi, "\u0939\u093f\u0928\u094d\u0926\u0940"),
         LangCode.German: Language(LangCode.German, "Deutsch"),
         LangCode.Spanish: Language(LangCode.Spanish, "Espa\u00f1ol"),

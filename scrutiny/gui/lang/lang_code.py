@@ -13,6 +13,7 @@ class LangCode(Enum):
     English = 'en'
     French = 'fr'
     Chinese = 'zh_CN'
+    ChineseTraditional = 'zh_TW'
     Hindi = 'hi'
     German = 'de'
     Spanish = 'es'
