@@ -7,7 +7,7 @@
 #
 #    Copyright (c) 2025 Scrutiny Debugger
 
-__all__ = ['AppPersistentData', 'MainAppPersistentDataManager']
+__all__ = ['AppPersistentData']
 
 from pathlib import Path
 import os

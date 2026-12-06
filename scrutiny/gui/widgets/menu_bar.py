@@ -16,10 +16,12 @@ from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtCore import QObject, Signal, QKeyCombination, Qt
 
 from scrutiny import sdk
+from scrutiny.gui import assets
+from scrutiny.gui.lang.translator import Translator, tr
+from scrutiny.gui.themes import scrutiny_get_theme
 
 from pathlib import Path
 from scrutiny.tools.typing import *
-from scrutiny.gui.lang.translator import tr
 
 
 class MenuBar(QMenuBar):
@@ -36,6 +38,7 @@ class MenuBar(QMenuBar):
         device_configure_click = Signal()
         info_about_click = Signal()
         info_user_guide_click = Signal()
+        language_selected = Signal(str)  # LangCode.value
 
     _signals: _Signals
     _action_dashboard_open: QAction
@@ -83,6 +86,15 @@ class MenuBar(QMenuBar):
         self._action_info_about.triggered.connect(self._signals.info_about_click)
         self._action_user_guide = info_menu.addAction(tr("User Guide"))
         self._action_user_guide.triggered.connect(self._signals.info_user_guide_click)
+
+        language_menu = self.addMenu(tr("Language"))
+        for lang_code, language in Translator.AVAILABLE_LANGUAGES.items():
+            flag_icon = scrutiny_get_theme().load_tiny_icon(assets.Icons.get_flag_icon(lang_code))
+            action = language_menu.addAction(flag_icon, language.name)
+            action.triggered.connect(functools.partial(self._language_action_triggered, lang_code.value))
+
+    def _language_action_triggered(self, lang_code_value: str) -> None:
+        self._signals.language_selected.emit(lang_code_value)
 
     @property
     def signals(self) -> _Signals:

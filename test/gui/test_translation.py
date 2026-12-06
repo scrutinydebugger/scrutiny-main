@@ -20,13 +20,13 @@ class TestLocalServerRunner(ScrutinyBaseGuiTest):
         self.assertEqual(tr('Dashboard'), 'Tableau de bord')
 
     def test_all_languages(self):
-        translator = Translator()
+        translator = Translator('test')
         for lang in LangCode:
             translator.set_language(lang)
             self.assertEqual(translator.get_language(), lang)
 
     def test_no_missing_keys(self):
-        translator = Translator()
+        translator = Translator('test')
         previous_mapping: Optional[Dict[str, str]] = None
         for lang in LangCode:
             translator.set_language(lang)
@@ -38,7 +38,7 @@ class TestLocalServerRunner(ScrutinyBaseGuiTest):
                 self.assertCountEqual(mapping.keys(), previous_mapping.keys(), f"lang={lang}")
 
     def test_no_empty_string(self):
-        translator = Translator()
+        translator = Translator('test')
         for lang in LangCode:
             translator.set_language(lang)
             self.assertEqual(translator.get_language(), lang)

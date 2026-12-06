@@ -23,7 +23,8 @@ from scrutiny.gui.core.serializable_value_set import SerializableValueSet
 from scrutiny.gui.app_settings import app_settings
 from scrutiny.gui.tools.invoker import invoke_later
 from scrutiny.gui.tools import prompt
-from scrutiny.gui.lang.translator import tr
+from scrutiny.gui.lang.lang_code import LangCode
+from scrutiny.gui.lang.translator import tr, global_translator
 
 from scrutiny.gui.dialogs.about_dialog import AboutDialog
 from scrutiny.gui.dialogs.server_sfd_manager_dialog import ServerSFDManagerDialog
@@ -114,6 +115,7 @@ class MainWindow(QMainWindow):
         self._menu_bar.signals.dashboard_recent_open.connect(self._dashboard_recent_open_click)
         self._menu_bar.signals.server_firmwares_manage_click.connect(self.show_server_sfd_manage_dialog)
         self._menu_bar.signals.server_upload_values_click.connect(self._upload_value_set_file)
+        self._menu_bar.signals.language_selected.connect(self._language_selected)
 
         self._menu_bar.set_dashboard_recents(self._dashboard.read_history())
 
@@ -188,6 +190,18 @@ class MainWindow(QMainWindow):
 
         dialog = ValueImportDialog(value_set=value_set, server_manager=self._server_manager)
         dialog.exec()
+
+    def _language_selected(self, lang_code_value: str) -> None:
+        try:
+            lang_code = LangCode(lang_code_value)
+        except ValueError:
+            return
+        if lang_code == global_translator.get_language():
+            return
+        global_translator.save_language_preference(lang_code)
+        language = global_translator.get_available_languages()[lang_code]
+        message = global_translator.translate_with_lang(lang_code, "The language will be applied on the next startup.")
+        prompt.success_msgbox(language.name, message)
 
     def _update_menubar_state(self) -> None:
         self._menu_bar.update_enable_disable_state(

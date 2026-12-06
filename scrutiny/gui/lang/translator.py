@@ -7,14 +7,14 @@
 #
 #    Copyright (c) 2026 Scrutiny Debugger
 
-__all__ = ['tr', 'Translator', 'LangCode', 'Language']
+__all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
 
 import logging
 import importlib
 from dataclasses import dataclass
 
 from scrutiny.tools.typing import *
-from scrutiny.gui.core.persistent_data import gui_persistent_data
+from scrutiny.gui.core.persistent_data import gui_persistent_data, AppPersistentData, GLOBAL_NAMESPACE
 from scrutiny.gui.lang.lang_code import LangCode
 
 
@@ -48,17 +48,33 @@ class Translator:
     _logger: logging.Logger
     _lang_mapping: Dict[str, str]
     _current_lang: LangCode
+    _storage: AppPersistentData
 
-    def __init__(self) -> None:
+    def __init__(self, namespace: Optional[str] = None) -> None:
         self._logger = logging.getLogger(self.__class__.__name__)
         self._lang_mapping = {}
         self._current_lang = DEFAULT_LANG
+        if namespace is None:
+            self._storage = gui_persistent_data.global_namespace()
+        else:
+            self._storage = gui_persistent_data.get_namespace(namespace)
 
         try:
-            lang = LangCode(gui_persistent_data.global_namespace().get_str(self.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
+            lang = LangCode(self._storage.get_str(self.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
         except Exception:
             lang = DEFAULT_LANG
         self.set_language(lang)
+
+    @staticmethod
+    def _load_mapping(lang_code: LangCode) -> Optional[Dict[str, str]]:
+        try:
+            module = importlib.import_module(f'.mappings.{lang_code.value}', package=__package__)
+        except ImportError:
+            return None
+        mapping = getattr(module, "MAPPING", None)
+        if mapping is None:
+            return None
+        return cast(Optional[Dict[str, str]], mapping)
 
     @classmethod
     def get_available_languages(cls) -> Dict[LangCode, Language]:
@@ -72,19 +88,11 @@ class Translator:
             self._logger.error(f"Unknown language code '{lang_code}', falling back to English")
             lang_code = DEFAULT_LANG
         self._current_lang = lang_code
-        try:
-            module = importlib.import_module(f'.mappings.{lang_code.value}', package=__package__)
-        except ImportError as e:
-            self._logger.error(f"No translation module available for {lang_code}. {e}")
-            self._lang_mapping = {}
-            return False
-
-        mapping = getattr(module, "MAPPING", None)
+        mapping = self._load_mapping(lang_code)
         if mapping is None:
             self._logger.error(f"No translation mapping available for {lang_code}")
             self._lang_mapping = {}
             return False
-
         self._lang_mapping = mapping
         return True
 
@@ -96,12 +104,22 @@ class Translator:
             return s
         return translated
 
+    def save_language_preference(self, lang_code: LangCode) -> None:
+        """Save language preference to persistent data without applying it to the current session"""
+        self._storage.set_str(self.PERSISTENT_DATA_KEY, lang_code.value)
+
+    def translate_with_lang(self, lang_code: LangCode, key: str) -> str:
+        """Translate a key using a specific language mapping without changing the current language"""
+        mapping = self._load_mapping(lang_code)
+        if mapping is None:
+            return key
+        return mapping.get(key, key)
+
     def get_active_mapping(self) -> Dict[str, str]:
         return self._lang_mapping.copy()
 
 
 global_translator = Translator()
-
 
 def tr(key: str) -> str:
     return global_translator.translate(key)
@@ -109,3 +127,11 @@ def tr(key: str) -> str:
 
 def set_lang(lang: LangCode) -> None:
     global_translator.set_language(lang)
+
+
+def save_lang_preference(lang: LangCode) -> None:
+    global_translator.save_language_preference(lang)
+
+
+def translate_with_lang(lang: LangCode, key: str) -> str:
+    return global_translator.translate_with_lang(lang, key)
