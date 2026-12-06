@@ -253,7 +253,7 @@ MAPPING = {
     'Horizontal': 'Horizontal',
     'Hostname: ': 'Hostname: ',
     'How to handle an overflow condition (when the value is outside of the min/max range)': 'Wie ein Überlauf behandelt werden soll (wenn der Wert außerhalb des Min/Max-Bereichs liegt)',
-    'Human Machine Interface': 'Mensch-Maschine-Schnittstelle',
+    'Human Machine Interface': 'Mensch Maschine Schnittstelle',
     'ICSP': 'ICSP',
     'Ideal Time': 'Ideale Zeit',
     'Import math expression': 'Mathematischen Ausdruck importieren',

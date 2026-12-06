@@ -8,7 +8,7 @@
 
 import enum
 
-from PySide6.QtGui import QMouseEvent, QDrag
+from PySide6.QtGui import QMouseEvent, QDrag, QFontMetrics
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGroupBox, QHBoxLayout
 from PySide6.QtCore import Qt, QSize
 
@@ -58,10 +58,13 @@ class HMILibraryEntryWidget(ScrutinyHoverableWidget):
         self._icon_label.setPixmap(pixmap.scaled(QSize(self.ICON_SIZE, self.ICON_SIZE), Qt.AspectRatioMode.KeepAspectRatio))
         self._icon_label.setMinimumHeight(self.ICON_SIZE)
         self._icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._text_label = QLabel(hmi_widget.get_display_name())
+        display_name = hmi_widget.get_display_name()
+        self._text_label = QLabel(display_name)
         self._text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._text_label.setMaximumWidth(self.ICON_SIZE)
         self._text_label.setWordWrap(True)
+        fm = QFontMetrics(self._text_label.font())
+        longest_word = max((fm.horizontalAdvance(w) for w in display_name.split()), default=0)
+        self._text_label.setMaximumWidth(max(self.ICON_SIZE, longest_word))
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignCenter)
