@@ -137,15 +137,24 @@ class Translator:
                 import locale
                 lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
                 system_lang_str = locale.windows_locale.get(lcid)
+            elif sys.platform == 'darwin':
+                import subprocess
+                result = subprocess.run(['defaults', 'read', '-g', 'AppleLanguages'], capture_output=True, text=True)
+                if result.returncode == 0:
+                    for line in result.stdout.splitlines():
+                        line = line.strip().strip('",')
+                        if line and not line.startswith('(') and not line.startswith(')'):
+                            system_lang_str = line
+                            break
             else:
-                # LANGUAGE can contain a priority list like "fr:en". Take the first entry.
-                lang = os.environ.get('LANGUAGE', '').split(':')[0]
-                if lang:
-                    system_lang_str = lang
-                else:
-                    lang = os.environ.get('LANG', '')
-                    if lang:
-                        system_lang_str = lang.split('.')[0]
+                # GNU gettext resolution order for UI language
+                for var in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+                    val = os.environ.get(var, '')
+                    if var == 'LANGUAGE':
+                        val = val.split(':')[0]
+                    if val:
+                        system_lang_str = val.split('.')[0]
+                        break
         except Exception:
             pass
 
