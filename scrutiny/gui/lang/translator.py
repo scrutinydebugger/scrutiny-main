@@ -9,9 +9,10 @@
 
 __all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
 
-import locale
 import logging
 import importlib
+import os
+import sys
 from dataclasses import dataclass
 
 from scrutiny.tools.typing import *
@@ -41,6 +42,28 @@ _PREFIX_MAP: Dict[str, LangCode] = {
     'it': LangCode.Italian,
     'pl': LangCode.Polish,
 }
+
+
+def _get_os_display_language() -> Optional[str]:
+    """Returns the OS UI language as a locale string like 'en_US' or 'fr', or None on failure."""
+    try:
+        if sys.platform == 'win32':
+            import ctypes
+            import locale
+            lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            return locale.windows_locale.get(lcid)
+        else:
+            # LANGUAGE can contain a priority list like "fr:en". Take the first entry.
+            lang = os.environ.get('LANGUAGE', '').split(':')[0]
+            if lang:
+                return lang
+            lang = os.environ.get('LANG', '')
+            if lang:
+                # Strip encoding suffix like ".UTF-8"
+                return lang.split('.')[0]
+            return None
+    except Exception:
+        return None
 
 
 @dataclass
@@ -129,11 +152,7 @@ class Translator:
 
     @staticmethod
     def get_system_lang() -> Optional[LangCode]:
-        try:
-            system_locale = locale.getdefaultlocale()[0]
-        except Exception:
-            return None
-
+        system_locale = _get_os_display_language()
         if system_locale is None:
             return None
 
