@@ -1271,6 +1271,9 @@
         },
         "scrutiny/gui/lang/mappings/it.py": {
             "docstring": "Italian translation mapping"
+        },
+        "scrutiny/gui/lang/mappings/zh_TW.py": {
+            "docstring": "Chinese (Traditional) translation mapping"
         }
     },
     "authors": {}
