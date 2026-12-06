@@ -24,7 +24,7 @@ from scrutiny.gui.app_settings import app_settings
 from scrutiny.gui.tools.invoker import invoke_later
 from scrutiny.gui.tools import prompt
 from scrutiny.gui.lang.lang_code import LangCode
-from scrutiny.gui.lang.translator import tr, global_translator
+from scrutiny.gui.lang.translator import tr, global_translator, save_lang_preference
 
 from scrutiny.gui.dialogs.about_dialog import AboutDialog
 from scrutiny.gui.dialogs.server_sfd_manager_dialog import ServerSFDManagerDialog
@@ -200,7 +200,7 @@ class MainWindow(QMainWindow):
             return
         if lang_code == global_translator.get_language():
             return
-        global_translator.save_language_preference(lang_code)
+        save_lang_preference(lang_code)
         language = global_translator.get_available_languages()[lang_code]
         message = global_translator.translate_with_lang(lang_code, "The language will be applied on the next startup.")
         prompt.success_msgbox(language.name, message)

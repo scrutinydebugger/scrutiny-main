@@ -22,3 +22,4 @@ class LangCode(Enum):
     Portuguese = 'pt_BR'
     Russian = 'ru'
     Italian = 'it'
+    Polish = 'pl'

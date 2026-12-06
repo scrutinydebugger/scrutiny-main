@@ -14,8 +14,8 @@ import importlib
 from dataclasses import dataclass
 
 from scrutiny.tools.typing import *
-from scrutiny.gui.core.persistent_data import gui_persistent_data, AppPersistentData, GLOBAL_NAMESPACE
 from scrutiny.gui.lang.lang_code import LangCode
+from scrutiny.gui.core.persistent_data import gui_persistent_data
 
 
 DEFAULT_LANG = LangCode.English
@@ -43,26 +43,17 @@ class Translator:
         LangCode.Portuguese: Language(LangCode.Portuguese, "Portugu\u00eas (Brasil)"),
         LangCode.Russian: Language(LangCode.Russian, "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
         LangCode.Italian: Language(LangCode.Italian, "Italiano"),
+        LangCode.Polish: Language(LangCode.Polish, "Polski"),
     }
 
     _logger: logging.Logger
     _lang_mapping: Dict[str, str]
     _current_lang: LangCode
-    _storage: AppPersistentData
 
-    def __init__(self, namespace: Optional[str] = None) -> None:
+    def __init__(self, lang: LangCode = DEFAULT_LANG) -> None:
         self._logger = logging.getLogger(self.__class__.__name__)
         self._lang_mapping = {}
         self._current_lang = DEFAULT_LANG
-        if namespace is None:
-            self._storage = gui_persistent_data.global_namespace()
-        else:
-            self._storage = gui_persistent_data.get_namespace(namespace)
-
-        try:
-            lang = LangCode(self._storage.get_str(self.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
-        except Exception:
-            lang = DEFAULT_LANG
         self.set_language(lang)
 
     @staticmethod
@@ -104,10 +95,6 @@ class Translator:
             return s
         return translated
 
-    def save_language_preference(self, lang_code: LangCode) -> None:
-        """Save language preference to persistent data without applying it to the current session"""
-        self._storage.set_str(self.PERSISTENT_DATA_KEY, lang_code.value)
-
     def translate_with_lang(self, lang_code: LangCode, key: str) -> str:
         """Translate a key using a specific language mapping without changing the current language"""
         mapping = self._load_mapping(lang_code)
@@ -119,7 +106,15 @@ class Translator:
         return self._lang_mapping.copy()
 
 
-global_translator = Translator()
+def _load_lang_from_storage() -> LangCode:
+    try:
+        return LangCode(gui_persistent_data.global_namespace().get_str(Translator.PERSISTENT_DATA_KEY, DEFAULT_LANG.value))
+    except Exception:
+        return DEFAULT_LANG
+
+
+global_translator = Translator(_load_lang_from_storage())
+
 
 def tr(key: str) -> str:
     return global_translator.translate(key)
@@ -130,7 +125,7 @@ def set_lang(lang: LangCode) -> None:
 
 
 def save_lang_preference(lang: LangCode) -> None:
-    global_translator.save_language_preference(lang)
+    gui_persistent_data.global_namespace().set_str(Translator.PERSISTENT_DATA_KEY, lang.value)
 
 
 def translate_with_lang(lang: LangCode, key: str) -> str:

@@ -165,6 +165,7 @@ class Icons(enum.Enum):
     FlagRu = "flag_ru"
     FlagZhCN = "flag_zh_CN"
     FlagZhTW = "flag_zh_TW"
+    FlagPl = "flag_pl"
 
     @staticmethod
     def get_flag_icon(lang_code: 'LangCode') -> 'Icons':
@@ -181,6 +182,7 @@ class Icons(enum.Enum):
             LangCode.Russian: Icons.FlagRu,
             LangCode.Chinese: Icons.FlagZhCN,
             LangCode.ChineseTraditional: Icons.FlagZhTW,
+            LangCode.Polish: Icons.FlagPl,
         }
         if lang_code not in mapping:
             raise ValueError(f"No flag icon for language code {lang_code}")
