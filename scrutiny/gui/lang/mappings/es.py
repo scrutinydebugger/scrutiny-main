@@ -6,8 +6,6 @@
 #
 #    Copyright (c) 2026 Scrutiny Debugger
 
-"""Translation mapping for es"""
-
 MAPPING = {
     '  - And {count} others': '  - Y {count} otros',
     '  - Operand 1 (x1)': '  - Operando 1 (x1)',

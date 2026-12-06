@@ -6,8 +6,6 @@
 #
 #    Copyright (c) 2026 Scrutiny Debugger
 
-"""Translation mapping for hi"""
-
 MAPPING = {
     '  - And {count} others': '  - और {count} अन्य',
     '  - Operand 1 (x1)': '  - संकार्य 1 (x1)',

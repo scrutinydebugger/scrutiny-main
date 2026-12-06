@@ -6,8 +6,6 @@
 #
 #    Copyright (c) 2026 Scrutiny Debugger
 
-"""Translation mapping for zh_CN"""
-
 MAPPING = {
     '  - And {count} others': '  - 以及其他 {count} 项',
     '  - Operand 1 (x1)': '  - 操作数 1 (x1)',
