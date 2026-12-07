@@ -10,7 +10,6 @@
 __all__ = ['tr', 'Translator', 'LangCode', 'Language', 'save_lang_preference', 'translate_with_lang']
 
 import logging
-import importlib
 import os
 import re
 import sys
@@ -19,9 +18,26 @@ from dataclasses import dataclass
 from scrutiny.tools.typing import *
 from scrutiny.gui.lang.lang_code import LangCode
 from scrutiny.gui.core.persistent_data import gui_persistent_data
+from scrutiny.gui.lang.mappings import en, fr, de, es, hi, it, ja, ko, pl, pt_BR, ru, zh_CN, zh_TW
 
 
 DEFAULT_LANG = LangCode.English
+
+_MAPPING_MODULES: Dict[LangCode, Dict[str, str]] = {
+    LangCode.English: en.MAPPING,
+    LangCode.French: fr.MAPPING,
+    LangCode.German: de.MAPPING,
+    LangCode.Spanish: es.MAPPING,
+    LangCode.Hindi: hi.MAPPING,
+    LangCode.Italian: it.MAPPING,
+    LangCode.Japanese: ja.MAPPING,
+    LangCode.Korean: ko.MAPPING,
+    LangCode.Polish: pl.MAPPING,
+    LangCode.PortugueseBrazil: pt_BR.MAPPING,
+    LangCode.Russian: ru.MAPPING,
+    LangCode.ChineseSimplified: zh_CN.MAPPING,
+    LangCode.ChineseTraditional: zh_TW.MAPPING,
+}
 
 # Locales that need a full match (language + region) because multiple LangCode entries share the same language prefix
 _FULL_LOCALE_MAP: Dict[str, LangCode] = {
@@ -84,14 +100,7 @@ class Translator:
 
     @staticmethod
     def _load_mapping(lang_code: LangCode) -> Optional[Dict[str, str]]:
-        try:
-            module = importlib.import_module(f'.mappings.{lang_code.value}', package=__package__)
-        except ImportError:
-            return None
-        mapping = getattr(module, "MAPPING", None)
-        if mapping is None:
-            return None
-        return cast(Optional[Dict[str, str]], mapping)
+        return _MAPPING_MODULES.get(lang_code)
 
     @classmethod
     def get_available_languages(cls) -> Dict[LangCode, Language]:
