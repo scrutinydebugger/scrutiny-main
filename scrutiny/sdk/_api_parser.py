@@ -1375,16 +1375,15 @@ def parse_get_watchable_count(response: api_typing.S2C.GetWatchableCount) -> Dic
     _check_response_dict(cmd, response, 'qty.rpv', int)
     _check_response_dict(cmd, response, 'qty.var_factory', int)
 
-    qty: Dict[str, int] = response['qty']  # type: ignore[assignment]
-    for key in ('rpv', 'alias', 'var', 'var_factory'):
-        if qty[key] < 0:
-            raise sdk.exceptions.BadResponseError("Received a negative number of watchable")
+    qty = response['qty']
+    if qty['var'] < 0 or qty['alias'] < 0 or qty['rpv'] < 0 or qty['var_factory'] < 0:
+        raise sdk.exceptions.BadResponseError("Received a negative number of watchable")
 
     return {
-        sdk.ServerDatastoreContentType.Variable: response['qty']['var'],
-        sdk.ServerDatastoreContentType.Alias: response['qty']['alias'],
-        sdk.ServerDatastoreContentType.RuntimePublishedValue: response['qty']['rpv'],
-        sdk.ServerDatastoreContentType.VariableFactory: response['qty']['var_factory']
+        sdk.ServerDatastoreContentType.Variable: qty['var'],
+        sdk.ServerDatastoreContentType.Alias: qty['alias'],
+        sdk.ServerDatastoreContentType.RuntimePublishedValue: qty['rpv'],
+        sdk.ServerDatastoreContentType.VariableFactory: qty['var_factory']
     }
 
 
