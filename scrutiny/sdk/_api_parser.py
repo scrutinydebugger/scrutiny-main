@@ -1375,10 +1375,9 @@ def parse_get_watchable_count(response: api_typing.S2C.GetWatchableCount) -> Dic
     _check_response_dict(cmd, response, 'qty.rpv', int)
     _check_response_dict(cmd, response, 'qty.var_factory', int)
 
-    ContentTypeKey = Literal['rpv', 'alias', 'var', 'var_factory']
-    key: ContentTypeKey
-    for key in typing.get_args(ContentTypeKey):
-        if response['qty'][key] < 0:
+    qty: Dict[str, int] = response['qty']  # type: ignore[assignment]
+    for key in ('rpv', 'alias', 'var', 'var_factory'):
+        if qty[key] < 0:
             raise sdk.exceptions.BadResponseError("Received a negative number of watchable")
 
     return {
